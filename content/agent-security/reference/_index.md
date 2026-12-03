@@ -30,7 +30,7 @@ Attestation step by step, the two-stage token exchange, a clickable JWT-SVID wit
 | [SPIFFE and SPIRE]({{< relref "agent-security/reference/spiffe-spire-concepts" >}}) | Trust domain, SPIFFE ID, the two kinds of SVID, node and workload attestation, with a passport-office analogy |
 | [ZTWIM resources]({{< relref "agent-security/reference/ztwim-resources" >}}) | The five `cluster` CRs, what each deploys, the values that must match, `ClusterSPIFFEID`, the OIDC bridge |
 | [The token flow]({{< relref "agent-security/reference/token-flow" >}}) | How a sandbox gets an SVID and trades it, through the OpenShell gateway, for a Keycloak token it never holds |
-| [JWT-SVID anatomy]({{< relref "agent-security/reference/jwt-svid-anatomy" >}}) | Every claim, who sets it, how a verifier checks it, and how it differs from the Keycloak token |
+| [JWT-SVID anatomy]({{< relref "agent-security/reference/jwt-svid-anatomy" >}}) | The three tokens on the path side by side, each claim's job, which claim the gateway tests, and the `act` claim that is not here yet |
 | [Keycloak's trust]({{< relref "agent-security/reference/keycloak-trust" >}}) | Who verifies whom with which key; the `spiffe` identity provider and the `federated-jwt` authenticator; version status |
 | [The gateway's policy]({{< relref "agent-security/reference/mcp-gateway-authorino" >}}) | Two listeners, two hops, the intersection predicate, why one token and not two, and where the intersection really lives |
 

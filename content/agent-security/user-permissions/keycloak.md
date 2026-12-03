@@ -25,7 +25,7 @@ Those two features deserve a sentence now, even though nothing uses them until t
 | Red Hat build of Keycloak | 26.4.18 (`rhbk-operator.v26.4.18-opr.2`, channel `stable-v26.4`) | Pinned because the two preview features were verified on this build. `stable-v26.6` exists and is untested here. |
 | PostgreSQL | `registry.redhat.io/rhel9/postgresql-16` | One replica, one PVC. |
 | TLS | OpenShift service CA + reencrypt Route | Keycloak serves HTTPS with a service-CA certificate; the Route re-encrypts to it. |
-| Validation status | not executed on the shared test cluster (an RHDP-provisioned Keycloak already existed): manifests compared with the live CR, `scripts/keycloak-enable-features.sh` run; from-zero run pending (`docs/backlog.md`) | The live CR on the test cluster matched these manifests in every field except the database Secret's name. |
+| Validation status | executed from zero 2026-12-03 on a fresh cluster (ngzqj), but in namespace `agentsec-keycloak` with host `sso-agentsec.<domain>`: that cluster also carried an RHDP Keycloak on the default namespace and host | Operator, Secret, PostgreSQL, CR, Service and Route applied in order; `Keycloak/keycloak` reached Ready in 85 seconds with both preview features on. The literal `keycloak` namespace and `sso.<domain>` host in the steps below are therefore still unvalidated; see `docs/backlog.md`. |
 
 ## Prerequisites
 
@@ -215,7 +215,7 @@ Expected output:
 ```
 
 > [!NOTE]
-> The test cluster's Keycloak was provisioned by the lab platform, so the from-zero path (Steps 1 to 4) has been validated only as far as `oc apply --dry-run` and a field-by-field comparison with that live instance. The expected outputs for those steps are what the objects produce, not transcripts. The Validation status row flips when the fresh-cluster run happens.
+> Steps 1 to 4 were run from zero on 2026-12-03, on a cluster whose default `keycloak` namespace and `sso.<domain>` host were already taken by a lab-provisioned Keycloak. They therefore ran against `agentsec-keycloak` and `sso-agentsec.<domain>`, which the five files in `manifests/b1-keycloak/` do not parameterise (they hardcode the namespace; see `docs/backlog.md`). Everything the steps assert was seen - operator, Secret, PostgreSQL, the CR Ready in 85 seconds, both features on - but at those other two names, so the commands as printed below remain untranscribed.
 
 ## Next step
 

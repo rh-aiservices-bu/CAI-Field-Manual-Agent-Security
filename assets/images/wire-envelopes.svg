@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -10 1390 967" width="1390" height="967" font-family="'Red Hat Text','Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="-10" width="1390" height="967" fill="#ffffff"/>
+<text x="40.0" y="32.8" font-size="24" fill="#1e1e1e" text-anchor="start"><tspan x="40.0" dy="0.0">One tool call: what the envelope carries at each boundary</tspan></text>
+<text x="40.0" y="57.3" font-size="14" fill="#5c5f66" text-anchor="start"><tspan x="40.0" dy="0.0">The JSON-RPC body never changes. Everything that decides the call is in the headers, and each hop adds or drops exactly one thing.</tspan></text>
+<rect x="40" y="95" width="740" height="112" rx="10" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<text x="410.0" y="137.9" font-size="16" fill="#5f3dc4" text-anchor="middle"><tspan x="410.0" dy="0.0">1. Agent -&gt; supervisor   (inside the sandbox)</tspan></text>
+<text x="410.0" y="159.1" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="410.0" dy="0.0">POST /mcp   Authorization: (none)</tspan><tspan x="410.0" dy="16.2">{&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;telemetry_get_pump_status&quot;}}</tspan></text>
+<rect x="830" y="109" width="560" height="84" rx="10" fill="#fff9db" stroke="#5c5f66" stroke-width="2"/>
+<text x="1110.0" y="147.1" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="1110.0" dy="0.0">The agent holds no credential. The supervisor&#x27;s proxy intercepts</tspan><tspan x="1110.0" dy="16.2">this connection because the policy&#x27;s mcp_gateway rule allows it.</tspan></text>
+<path d="M410.0 207.0 L410.0 241.0" fill="none" stroke="#5c5f66" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="40" y="241" width="740" height="112" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="410.0" y="283.9" font-size="16" fill="#2f9e44" text-anchor="middle"><tspan x="410.0" dy="0.0">2. Supervisor -&gt; Envoy, listener mcp</tspan></text>
+<text x="410.0" y="305.1" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="410.0" dy="0.0">POST /mcp   Authorization: Bearer &lt;access token&gt;</tspan><tspan x="410.0" dy="16.2">same body</tspan></text>
+<rect x="830" y="255" width="560" height="84" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="1110.0" y="293.1" font-size="13" fill="#2f9e44" text-anchor="middle"><tspan x="1110.0" dy="0.0">+ Authorization, placed by the proxy at egress.</tspan><tspan x="1110.0" dy="16.2">Only for the host, port and path the provider profile declares.</tspan></text>
+<path d="M410.0 353.0 L410.0 387.0" fill="none" stroke="#5c5f66" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="40" y="387" width="740" height="112" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="410.0" y="421.8" font-size="16" fill="#e8590c" text-anchor="middle"><tspan x="410.0" dy="0.0">3. Broker -&gt; Envoy, listener mcps</tspan></text>
+<text x="410.0" y="443.0" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="410.0" dy="0.0">POST /mcp   Host: telemetry-mcp.mcp.local</tspan><tspan x="410.0" dy="16.2">x-mcp-servername / x-mcp-toolname / x-mcp-method</tspan><tspan x="410.0" dy="16.2">same body</tspan></text>
+<rect x="830" y="401" width="560" height="84" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="1110.0" y="439.1" font-size="13" fill="#e8590c" text-anchor="middle"><tspan x="1110.0" dy="0.0">+ the three x-mcp-* headers, and a new Host.</tspan><tspan x="1110.0" dy="16.2">This is the hop the authorization policy can actually read.</tspan></text>
+<path d="M410.0 499.0 L410.0 533.0" fill="none" stroke="#5c5f66" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="40" y="533" width="740" height="112" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="410.0" y="576.0" font-size="16" fill="#e8590c" text-anchor="middle"><tspan x="410.0" dy="0.0">4. Authorino -&gt; Envoy   (the decision)</tspan></text>
+<text x="410.0" y="597.1" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="410.0" dy="0.0">allow + x-agent-actor: {&quot;chain&quot;:[{subject: operator},</tspan><tspan x="410.0" dy="16.2">{agent: spiffe://.../agentsec-openshell-sandbox}]}   or 403</tspan></text>
+<rect x="830" y="547" width="560" height="84" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="1110.0" y="585.1" font-size="13" fill="#e8590c" text-anchor="middle"><tspan x="1110.0" dy="0.0">+ x-agent-actor, created here and nowhere else.</tspan><tspan x="1110.0" dy="16.2">The only component that has verified both principals.</tspan></text>
+<path d="M410.0 645.0 L410.0 679.0" fill="none" stroke="#5c5f66" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="40" y="679" width="740" height="112" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="410.0" y="713.8" font-size="16" fill="#495057" text-anchor="middle"><tspan x="410.0" dy="0.0">5. Envoy -&gt; MCP server</tspan></text>
+<text x="410.0" y="735.0" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="410.0" dy="0.0">POST /mcp   x-agent-actor: &lt;the chain&gt;</tspan><tspan x="410.0" dy="16.2">Authorization: (removed)</tspan><tspan x="410.0" dy="16.2">same body</tspan></text>
+<rect x="830" y="693" width="560" height="84" rx="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2"/>
+<text x="1110.0" y="731.1" font-size="13" fill="#c92a2a" text-anchor="middle"><tspan x="1110.0" dy="0.0">- Authorization. The tool server never sees a token:</tspan><tspan x="1110.0" dy="16.2">the gate already decided, so there is nothing left to check.</tspan></text>
+<path d="M410.0 791.0 L410.0 825.0" fill="none" stroke="#5c5f66" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="40" y="825" width="740" height="112" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="410.0" y="876.1" font-size="16" fill="#495057" text-anchor="middle"><tspan x="410.0" dy="0.0">6. MCP server -&gt; your API</tspan></text>
+<text x="410.0" y="897.2" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="410.0" dy="0.0">GET /pumps/4   (no headers of interest)</tspan></text>
+<rect x="830" y="839" width="560" height="84" rx="10" fill="#fff9db" stroke="#5c5f66" stroke-width="2"/>
+<text x="1110.0" y="877.1" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="1110.0" dy="0.0">Identity stops one hop short of the data.</tspan><tspan x="1110.0" dy="16.2">The example&#x27;s API is unauthenticated by design.</tspan></text>
+</svg>

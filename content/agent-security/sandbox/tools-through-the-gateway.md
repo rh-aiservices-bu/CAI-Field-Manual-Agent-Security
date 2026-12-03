@@ -60,6 +60,9 @@ networkpolicy.networking.k8s.io/allow-ingress-within-namespace created
 
 The last object is the namespace's own isolation: default-deny ingress for the workloads, re-allowing pods of the same namespace and the router. It is a different direction from the sandbox policy (what the agent may reach *out* to) and does not replace it.
 
+> [!NOTE]
+> **On a cluster that has never run a Gateway, this step is slow.** The controller has to provision the Envoy deployment and its Istio configuration for the first time; on the from-zero run (2026-12-03) `mcp-gateway` took **16 minutes** to reach `Programmed=True`, with no output in the meantime. On a cluster that already runs a Gateway it is under a minute. Nothing is wrong - leave the wait in [Step 3](#step-3-the-gateway-is-open) running. If it has not finished in about 20 minutes, check [Issue 2](#issue-2) (a Service stuck waiting for a load-balancer provider).
+
 ### Step 2: The example plant and its MCP servers
 
 ```sh

@@ -27,7 +27,7 @@ Every one is pinned to the version this manual was tested with, and nothing upgr
 | Red Hat Connectivity Link | 1.4.3 (channel `stable`) | Pulls in Authorino 1.4.3, Limitador 1.4.2 and the DNS operator 1.4.2 through OLM. |
 | MCP Gateway operator | 0.7.1 (channel `preview`) | Tech Preview. Must share a namespace with RHCL (Issue 1). |
 | Catalog | `redhat-operators` on OpenShift 4.22 | A catalog refresh can retire a pinned CSV; the symptom is a Subscription with no InstallPlan. |
-| Validation status | not executed on the shared test cluster (cluster singletons already existed): manifests compared with the live objects; from-zero run pending (`docs/backlog.md`) | Every Subscription field below matched the live cluster. |
+| Validation status | executed from zero on a fresh cluster (ngzqj) 2026-12-03, tenant `agentsec` | All four Subscriptions applied and every pinned CSV reached `Succeeded` in under two minutes. |
 
 ## Prerequisites
 

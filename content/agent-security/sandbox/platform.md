@@ -26,7 +26,7 @@ Then one rule that *is* about security. The operator that runs MCP servers puts 
 | Kuadrant | 1.4.3 | One per cluster; Authorino and Limitador instances land in `kuadrant-system`. |
 | MLflow | RHOAI 3.5 MLflow operator | Cluster-scoped, must be named `mlflow`, deployed into `redhat-ods-applications`. |
 | AdminNetworkPolicy | `policy.networking.k8s.io/v1alpha1` | OVN-Kubernetes; priority 55, selects namespaces labelled `agent-security/tenant=true`. |
-| Validation status | not executed on the shared test cluster (cluster singletons already existed): manifests compared with the live objects; from-zero run pending (`docs/backlog.md`) | The AdminNetworkPolicy *was* applied and its effect verified in [Tools Through One Door]({{< relref "agent-security/sandbox/tools-through-the-gateway" >}}). |
+| Validation status | executed from zero on a fresh cluster (ngzqj) 2026-12-03, tenant `agentsec` | The DataScienceCluster reached Ready in under two minutes; Kuadrant needed the operator-pod restart of [Issue 1](#issue-1), which `scripts/kuadrant-restart-if-stuck.sh` did on the first attempt. |
 
 ## Prerequisites
 

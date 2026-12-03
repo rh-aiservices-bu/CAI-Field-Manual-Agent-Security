@@ -48,9 +48,15 @@ case "$SECTION" in sandbox|user|identity|provenance) ;; *) echo "--section sandb
 log()  { printf '[%s] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 fail() { log "FAILED: $*"; exit 1; }
 # run <cmd...>: log it, run it unless --dry-run. runsh <string>: same, through bash -c (pipes).
-run()   { log "+ $*"; [ "$DRY_RUN" = 1 ] || "$@"; }
-runsh() { log "+ $1"; [ "$DRY_RUN" = 1 ] || bash -c "$1"; }
-render_apply() { log "+ scripts/render.sh $1 | oc apply -f -"; [ "$DRY_RUN" = 1 ] || "$ROOT/scripts/render.sh" "$1" | oc apply -f -; }
+# A step that fails stops the section: there is no `set -e` here (the waits and
+# the `exists` probes depend on non-zero being normal), so every command that is
+# meant to change the cluster goes through one of these and says so when it fails.
+run()   { log "+ $*"; [ "$DRY_RUN" = 1 ] || "$@" || fail "$*"; }
+runsh() { log "+ $1"; [ "$DRY_RUN" = 1 ] || bash -c "$1" || fail "$1"; }
+# try <cmd...>: same, but a failure is logged and tolerated (re-runs of steps
+# whose object may already exist).
+try()   { log "+ $*"; [ "$DRY_RUN" = 1 ] || "$@" || log "  (failed, continuing: $*)"; return 0; }
+render_apply() { log "+ scripts/render.sh $1 | oc apply -f -"; [ "$DRY_RUN" = 1 ] || { "$ROOT/scripts/render.sh" "$1" | oc apply -f -; } || fail "render+apply $1"; }
 exists() { oc get "$@" >/dev/null 2>&1; }
 wait_for() { # wait_for <seconds> <what> <command...>  (polls until the command succeeds)
   local limit=$1 what=$2; shift 2; [ "$DRY_RUN" = 1 ] && { log "  (would wait for $what)"; return 0; }
@@ -190,7 +196,7 @@ ch_sandbox() {
   agent_rules model-only
   agent_files sandbox
   agent_ask "Say hello in five words."
-  run openshell service expose "$SANDBOX_NAME" "$AGENT_PORT" "$AGENT_SERVICE_NAME"
+  try openshell service expose "$SANDBOX_NAME" "$AGENT_PORT" "$AGENT_SERVICE_NAME"
 }
 ch_tools() {
   log "== Tools through one door (manifests/a5-tools)"
@@ -292,7 +298,7 @@ ch_attested() {
     wait_for 300 "sandbox pod Ready" bash -c "oc wait pod/\$(oc get pods -n $NS -l agents.x-k8s.io/sandbox-name-hash -o jsonpath='{.items[0].metadata.name}') -n $NS --for=condition=Ready --timeout=10s"
   fi
   agent_rules; agent_files attested; agent_ask "Use your tools: what is the status of pump 4? One sentence."
-  run openshell service expose "$SANDBOX_NAME" "$AGENT_PORT" "$AGENT_SERVICE_NAME"
+  try openshell service expose "$SANDBOX_NAME" "$AGENT_PORT" "$AGENT_SERVICE_NAME"
   exists deploy/agent-relay -n "$NS" && run "$ROOT/scripts/relay-set-host.sh" "default--${SANDBOX_NAME}--${AGENT_SERVICE_NAME}.openshell.localhost"
   return 0
 }

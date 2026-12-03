@@ -32,7 +32,7 @@ Red Hat's Zero Trust Workload Identity Manager (ZTWIM) installs all of it as fiv
 | Zero Trust Workload Identity Manager | 1.1.3 (`stable-v1`) | Pinned `startingCSV`, Manual approval. |
 | SPIRE (shipped by the operator) | server, agent, CSI driver, OIDC discovery provider | Trust domain `agentops.lab`; JWT-SVIDs live 5 minutes, X.509-SVIDs 1 hour. |
 | `spire-agent` test image | `ghcr.io/spiffe/spire-agent:1.12.4` | Only for the test pod; distroless, so the pod runs the binary directly. |
-| Validation status | operator and CRs **not executed** on the shared test cluster (ZTWIM already ran there): manifests compared with the live CRs field by field; the SVID test pod **was executed** 2026-12-02 | The from-zero install runs on a fresh cluster before publication. |
+| Validation status | executed from zero on a fresh cluster (ngzqj) 2026-12-03, tenant `agentsec` | Operator, all five `cluster` CRs, the OIDC Route and the SVID test pod were run; the test image pulled and both SVIDs were fetched. |
 
 ## Prerequisites
 
