@@ -156,7 +156,7 @@ ch_operators() {
     if exists sub "$sub" -n "$ns"; then log "  $ns/$sub already present, skipping"; else missing=1; run oc apply -k "$ROOT/manifests/a1-operators/$d"; fi
   done
   [ $missing = 1 ] && run "$ROOT/scripts/approve-installplans.sh" "$ROOT/manifests/a1-operators/pins.txt"
-  for csv in $(grep -vE '^\s*(#|$)' "$ROOT/manifests/a1-operators/pins.txt"); do
+  for csv in $(grep -vE '^[[:space:]]*(#|$)' "$ROOT/manifests/a1-operators/pins.txt"); do
     wait_for 900 "CSV $csv Succeeded" bash -c "oc get csv -A -o jsonpath='{range .items[?(@.metadata.name==\"$csv\")]}{.status.phase}{end}' | grep -q Succeeded"
   done
 }

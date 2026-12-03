@@ -17,14 +17,29 @@ set -euo pipefail
 : "${TOKEN_ENDPOINT:?source scripts/env.sh first}" "${REALM_ISSUER:?}" "${MCP_GATEWAY_HOST:?}" "${OPERATOR_PASSWORD:?export OPERATOR_PASSWORD}"
 MCP_PROVIDER="${MCP_PROVIDER:-mcp}"; PROFILE_ID=mcp-token-exchange
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-tmp=$(mktemp --suffix=.yaml); trap 'rm -f "$tmp"' EXIT
+# Prefer the CLI pod's openshell when one exists: a workstation often carries
+# another openshell registered to a different gateway, so a child script that
+# just calls `openshell` would seed the wrong store (see install.sh:use_openshell).
+if [ -n "${NS:-}" ] && oc get deploy/openshell-cli -n "$NS" >/dev/null 2>&1; then
+  source "$ROOT/scripts/openshell-via-pod.sh" >/dev/null
+elif ! command -v openshell >/dev/null 2>&1; then
+  echo "no openshell CLI on PATH and no openshell-cli pod in ${NS:-<NS unset; source scripts/env.sh>}" >&2
+  exit 1
+fi
+# BSD mktemp (macOS) has no --suffix, so name the file inside a temp dir.
+tmpd=$(mktemp -d); tmp="$tmpd/${PROFILE_ID}.yaml"; trap 'rm -rf "$tmpd"' EXIT
 envsubst '${TOKEN_ENDPOINT} ${REALM_ISSUER} ${MCP_GATEWAY_HOST}' < "$ROOT/profiles/mcp-token-exchange-profile.yaml.tmpl" > "$tmp"
-if openshell provider list-profiles 2>/dev/null | grep -qE "^\s*${PROFILE_ID}\s"; then
-  echo "profile ${PROFILE_ID} already present"
-else
-  openshell provider profile lint --file "$tmp"
+# Custom imported profiles do not appear in `provider list-profiles`, so detect
+# an earlier import via lint: lint fails with "already exists" when the id is
+# taken, and passes when it is free.
+if lint_out=$(openshell provider profile lint --file "$tmp" 2>&1); then
   openshell provider profile import --file "$tmp"
   echo "profile ${PROFILE_ID} imported"
+elif printf '%s' "$lint_out" | grep -q "already exists"; then
+  echo "profile ${PROFILE_ID} already present"
+else
+  printf '%s\n' "$lint_out" >&2
+  exit 1
 fi
 tok=$("$ROOT/scripts/kc-token.sh")
 # --credential, not --runtime-credentials: for a token_exchange profile the subject credential IS stored.
