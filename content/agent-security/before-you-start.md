@@ -30,6 +30,7 @@ Each table groups the terms of one layer. The last column says why the term matt
 | **MCP server** | | A small service that exposes a few tools over MCP. The example ships three (telemetry, maintenance, control). | What the agent acts *through*. The servers hold no authorization logic of their own. |
 | **MCP Gateway** | | A single MCP endpoint that federates many MCP servers into one tool list and routes each call to the right server. Here: the Red Hat MCP Gateway operator (Tech Preview) on top of Red Hat Connectivity Link. | The one door to every tool. Authentication, authorization and the audit record all live here, once, for all servers. |
 | **Hermes** | | The example agent (an open-source general-purpose agent), run from a container image that also carries a small start script. | The worked example. Everything specific to it lives under `examples/hermes/`; the manual tells you what to swap for your own agent. |
+{.glossary}
 
 ### OpenShift and operators
 
@@ -48,6 +49,7 @@ Each table groups the terms of one layer. The last column says why the term matt
 | **SCC** | Security Context Constraints | OpenShift's rules for what a pod may do (run as root, which capabilities). | Sandbox pods need the `privileged` SCC so the supervisor can set up Landlock and the network namespace; the gateway does not. |
 | **Service CA** | | A certificate authority OpenShift runs for in-cluster services; it can issue a certificate to any Service on request. | Keycloak and MLflow serve certificates from it. The sandbox's proxy does not trust it, which is why a relay exists. |
 | **Route** | | OpenShift's way to expose a Service on a public hostname. | Keycloak, the SPIRE discovery endpoint and the example console each get one. |
+{.glossary}
 
 ### The sandbox (OpenShell)
 
@@ -64,6 +66,7 @@ Each table groups the terms of one layer. The last column says why the term matt
 | **Token grant** | | A profile that does not store a credential but mints one per request, here by exchanging a stored user token for a fresh one with the sandbox's own identity. | How the agent gets an MCP token that names both the human and the agent, without holding any secret. |
 | **OCSF audit log** | Open Cybersecurity Schema Framework | The format of the supervisor's log: one line per network connection or HTTP request, `ALLOWED` or `DENIED`, with the policy that decided. | Where you watch the box work: `openshell logs <sandbox> --source sandbox`. |
 | **OpenShell CLI** | | The `openshell` command. In this manual it runs either inside a small pod in the cluster (the *Pod* variant) or on your workstation. | How you create sandboxes, upload files, change policy. |
+{.glossary}
 
 ### Identity
 
@@ -86,6 +89,7 @@ Each table groups the terms of one layer. The last column says why the term matt
 | **OIDC discovery, JWKS** | JSON Web Key Set | The `/.well-known/openid-configuration` document and the `/keys` it points at, which let anyone verify an issuer's tokens. | How Keycloak verifies a JWT-SVID without understanding SPIFFE: SPIRE's discovery provider publishes one. |
 | **Delegation broker** | | This manual's name for the Keycloak client the OpenShell gateway authenticates as (with its SVID) when it exchanges the stored operator token. | One gateway can act for any number of users; it is emphatically not "the agent". |
 | **CEL** | Common Expression Language | The small expression language `AuthPolicy` predicates are written in. | Every rule the gateway enforces is a CEL expression over the request headers and the token's claims. |
+{.glossary}
 
 ### Observability
 
@@ -96,6 +100,7 @@ Each table groups the terms of one layer. The last column says why the term matt
 | **Trace, span** | | A trace is one unit of work (one agent turn); a span is one step inside it, with a parent. | The provenance chapter files the gateway's span under the agent's tool span, so one tree answers "what did it do, and for whom". |
 | **Collector** | OpenTelemetry Collector | A relay that receives spans, filters and re-labels them, and exports them. | Sits between Envoy (which cannot read a rotating token) and MLflow (which demands one). |
 | **Provenance** | | The verified record of *who* did *what*: the human, the agent, the tool, from the component that checked the token. | The last section's deliverable. |
+{.glossary}
 
 ### Tooling in this manual
 
@@ -107,6 +112,7 @@ Each table groups the terms of one layer. The last column says why the term matt
 | `scripts/env.sh` | | The one file every name is derived in. | Source it first in every shell. |
 | **Tenant** | | The short word you choose (default `agentsec`) that prefixes every object the manual creates. | Two readers can share a cluster. |
 | **Pod variant, Workstation variant** | | Where the OpenShell CLI runs: in a pod in the cluster (tested), or on your workstation (untested on this manual's gateway version). Switch at the top of each page. | The commands are the same; only where you type them differs. |
+{.glossary}
 
 ## Version Notes
 

@@ -1,0 +1,23 @@
+/*
+Project styles (oink convention: this file overrides the theme's empty
+_styles_project.scss). Keep it small; look-and-feel belongs to the Shell.
+
+.glossary - the term tables in Before You Start. Without this the first two
+columns are squeezed until "MCP Gateway" wraps mid-word; the explanations get
+the room instead.
+*/
+.glossary {
+  td:first-child,
+  th:first-child {
+    white-space: nowrap;
+    width: 1%;
+  }
+  td:nth-child(2),
+  th:nth-child(2) {
+    min-width: 11em;
+    width: 15%;
+  }
+  td:nth-child(3) {
+    width: 36%;
+  }
+}
