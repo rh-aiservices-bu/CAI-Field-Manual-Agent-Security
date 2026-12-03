@@ -1,0 +1,67 @@
+# The gate's authorization policy, now also WRITING DOWN its decision: on
+# success Authorino adds x-agent-actor to the request forwarded upstream, an
+# ordered chain naming the human (sub/preferred_username) and the agent (azp)
+# plus the token's jti. Created here and nowhere else - this is the one point
+# that has verified both principals; everything downstream copies it.
+#
+# Verified live: the Kuadrant wasm-shim applies response.success.headers to
+# the upstream request. Sharp edge: response_headers_to_add, headers_to_remove
+# and query_parameters_* in a success response make the shim FAIL the request
+# ("Unsupported field in OkHttpResponse"); do not add them here.
+apiVersion: kuadrant.io/v1
+kind: AuthPolicy
+metadata:
+  name: mcp-authz-policy
+  namespace: ${NS}
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: ${GATEWAY_NAME}
+    sectionName: mcps
+  rules:
+    authentication:
+      anonymous:
+        anonymous: {}
+        when:
+          - predicate: '!request.headers.exists(h, h == "x-mcp-toolname")'
+      realm:
+        jwt:
+          issuerUrl: ${REALM_ISSUER}
+        when:
+          - predicate: 'request.headers.exists(h, h == "x-mcp-toolname")'
+    authorization:
+      tool-access-check:
+        when:
+          - predicate: "request.headers.exists(h, h == 'x-mcp-toolname')"
+          - predicate: "request.headers['x-mcp-method'] == 'tools/call'"
+        patternMatching:
+          patterns:
+            - predicate: |
+                ('tool:' + request.headers['x-mcp-toolname']) in (has(auth.identity.resource_access) && auth.identity.resource_access.exists(p, p == request.headers['x-mcp-servername']) ? auth.identity.resource_access[request.headers['x-mcp-servername']].roles : [])
+            # The intersection.
+            - predicate: "has(auth.identity.azp) && auth.identity.azp == '${AGENT_SPIFFE_ID}'"
+    response:
+      success:
+        headers:
+          x-agent-actor:
+            plain:
+              # has() guards are mandatory: the anonymous rule leaves
+              # auth.identity empty and an unguarded access is a CEL error
+              # that fails the request, not an empty string.
+              expression: >
+                '{"chain":[{"role":"subject","sub":"' +
+                (has(auth.identity.preferred_username) ? auth.identity.preferred_username :
+                  (has(auth.identity.sub) ? auth.identity.sub : 'anonymous')) +
+                '"},{"role":"agent","sub":"' +
+                (has(auth.identity.azp) ? auth.identity.azp : 'none') +
+                '"}],"jti":"' +
+                (has(auth.identity.jti) ? auth.identity.jti : '') + '"}'
+      unauthorized:
+        # JSON, so the agent's MCP client reads the body instead of reporting a
+        # generic error: this sentence is what tells a reader what happened.
+        headers:
+          content-type:
+            value: application/json
+        body:
+          value: '{"jsonrpc":"2.0","error":{"code":-32600,"message":"Forbidden: Insufficient permissions for this tool."}}'

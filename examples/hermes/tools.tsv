@@ -1,0 +1,19 @@
+# server	tool
+telemetry-mcp	get_plant_safety_status
+telemetry-mcp	get_pump_status
+telemetry-mcp	get_all_pump_status
+telemetry-mcp	get_water_quality
+telemetry-mcp	get_reservoir_level
+telemetry-mcp	get_valve_positions
+maintenance-mcp	search_maintenance_history
+maintenance-mcp	get_maintenance_record
+maintenance-mcp	list_work_orders
+maintenance-mcp	create_work_order
+maintenance-mcp	update_work_order
+control-mcp	set_pump_speed
+control-mcp	start_pump
+control-mcp	stop_pump
+control-mcp	open_valve
+control-mcp	close_valve
+control-mcp	dump_plant_configuration
+control-mcp	emergency_shutdown

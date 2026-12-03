@@ -1,0 +1,11 @@
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: keycloak-og
+  namespace: keycloak
+spec:
+  # RHBK is a namespace-scoped operator: it watches the namespace it is
+  # installed in, which is why the Keycloak CR and every KeycloakRealmImport
+  # live here too.
+  targetNamespaces:
+    - keycloak

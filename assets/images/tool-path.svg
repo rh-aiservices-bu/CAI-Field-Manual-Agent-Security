@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -10 1390 520" width="1390" height="520" font-family="'Red Hat Text','Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="-10" width="1390" height="520" fill="#ffffff"/>
+<text x="40.0" y="32.8" font-size="24" fill="#1e1e1e" text-anchor="start"><tspan x="40.0" dy="0.0">A tool call crosses the gateway twice, and nothing reaches a tool any other way</tspan></text>
+<rect x="40" y="170" width="200" height="100" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="140.0" y="207.6" font-size="18" fill="#2f9e44" text-anchor="middle"><tspan x="140.0" dy="0.0">Sandbox</tspan></text>
+<text x="140.0" y="229.3" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="140.0" dy="0.0">agent + supervisor</tspan><tspan x="140.0" dy="16.2">policy rule: mcp_gateway</tspan></text>
+<rect x="300" y="90" width="620" height="300" rx="10" fill="none" stroke="#e8590c" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="312.0" y="114.2" font-size="17" fill="#e8590c" text-anchor="start"><tspan x="312.0" dy="0.0">MCP Gateway (one Gateway, one Envoy, one broker)</tspan></text>
+<rect x="330" y="150" width="180" height="90" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="420.0" y="181.6" font-size="15" fill="#e8590c" text-anchor="middle"><tspan x="420.0" dy="0.0">Envoy listener: mcp</tspan></text>
+<text x="420.0" y="202.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="420.0" dy="0.0">public, port 8080</tspan><tspan x="420.0" dy="16.2">what the agent dials</tspan></text>
+<rect x="560" y="150" width="150" height="90" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="635.0" y="181.9" font-size="16" fill="#e8590c" text-anchor="middle"><tspan x="635.0" dy="0.0">Broker</tspan></text>
+<text x="635.0" y="203.1" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="635.0" dy="0.0">federates tools</tspan><tspan x="635.0" dy="16.2">picks the server</tspan></text>
+<rect x="760" y="150" width="140" height="90" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="830.0" y="172.6" font-size="14" fill="#e8590c" text-anchor="middle"><tspan x="830.0" dy="0.0">Envoy listener:</tspan><tspan x="830.0" dy="17.5">mcps</tspan></text>
+<text x="830.0" y="210.6" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="830.0" dy="0.0">internal</tspan><tspan x="830.0" dy="16.2">&lt;server&gt;.mcp.local</tspan></text>
+<path d="M240.0 200.0 L330.0 200.0" fill="none" stroke="#5f3dc4" stroke-width="2" marker-end="url(#ah)"/>
+<text x="40.0" y="141.4" font-size="12" fill="#5f3dc4" text-anchor="start"><tspan x="40.0" dy="0.0">tools/call telemetry_get_pump_status</tspan></text>
+<path d="M510.0 195.0 L560.0 195.0" fill="none" stroke="#e8590c" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M710.0 195.0 L760.0 195.0" fill="none" stroke="#e8590c" stroke-width="2" marker-end="url(#ah)"/>
+<text x="715.0" y="269.4" font-size="12" fill="#e8590c" text-anchor="start"><tspan x="715.0" dy="0.0">x-mcp-servername</tspan><tspan x="715.0" dy="15.0">x-mcp-toolname</tspan></text>
+<rect x="330" y="290" width="570" height="70" rx="10" fill="#fff9db" stroke="#5c5f66" stroke-width="2"/>
+<text x="615.0" y="329.6" font-size="14" fill="#1e1e1e" text-anchor="middle"><tspan x="615.0" dy="0.0">Later: Authorino checks a token here (mcp) and a role here (mcps)</tspan></text>
+<rect x="1000" y="150" width="170" height="90" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="1085.0" y="181.9" font-size="16" fill="#495057" text-anchor="middle"><tspan x="1085.0" dy="0.0">MCP server</tspan></text>
+<text x="1085.0" y="203.1" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1085.0" dy="0.0">telemetry-mcp</tspan><tspan x="1085.0" dy="16.2">speaks MCP</tspan></text>
+<rect x="1240" y="150" width="150" height="90" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="1315.0" y="181.9" font-size="16" fill="#495057" text-anchor="middle"><tspan x="1315.0" dy="0.0">Application</tspan></text>
+<text x="1315.0" y="203.1" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1315.0" dy="0.0">plant-api</tspan><tspan x="1315.0" dy="16.2">holds the state</tspan></text>
+<path d="M900.0 195.0 L1000.0 195.0" fill="none" stroke="#e8590c" stroke-width="2" marker-end="url(#ah)"/>
+<text x="905.0" y="179.4" font-size="12" fill="#e8590c" text-anchor="start"><tspan x="905.0" dy="0.0">get_pump_status</tspan></text>
+<path d="M1170.0 195.0 L1240.0 195.0" fill="none" stroke="#495057" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M140.0 270.0 L140.0 455.0" fill="none" stroke="#c92a2a" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#ah)"/>
+<path d="M140.0 455.0 L1000.0 455.0" fill="none" stroke="#c92a2a" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#ah)"/>
+<rect x="1000" y="420" width="170" height="70" rx="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2"/>
+<text x="1085.0" y="441.9" font-size="16" fill="#c92a2a" text-anchor="middle"><tspan x="1085.0" dy="0.0">DENIED</tspan></text>
+<text x="1085.0" y="463.1" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1085.0" dy="0.0">AdminNetworkPolicy:</tspan><tspan x="1085.0" dy="16.2">gateway and broker only</tspan></text>
+<text x="300.0" y="442.4" font-size="13" fill="#c92a2a" text-anchor="start"><tspan x="300.0" dy="0.0">a pod calling telemetry-mcp:8080 directly - the operator&#x27;s own NetworkPolicy would allow it</tspan></text>
+</svg>

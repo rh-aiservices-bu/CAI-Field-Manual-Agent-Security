@@ -1,0 +1,15 @@
+# Layered on top of manifests/a3-openshell/values-openshell.yaml:
+#
+#   helm upgrade "$OPENSHELL_RELEASE" charts/vendor/helm-chart-0.0.116.tgz -n "$NS" \
+#     -f manifests/a3-openshell/values-openshell.yaml -f manifests/c2-identity/values-openshell-spiffe.yaml
+#
+# One value. With it the gateway AND every sandbox pod mount the SPIFFE Workload
+# API socket (a csi.spiffe.io volume), so a provider profile's token_exchange
+# grant can sign with the gateway's JWT-SVID and then the sandbox's. Requires
+# the SPIRE chapter: without the CSI driver the pods cannot mount the volume and
+# do not start. Existing sandboxes are NOT changed - the volume is added at pod
+# creation - so recreate the sandbox after this upgrade.
+server:
+  providerTokenGrants:
+    spiffe:
+      enabled: true

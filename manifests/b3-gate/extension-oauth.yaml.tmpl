@@ -1,0 +1,27 @@
+# The broker, now advertising its authorization server at
+# /.well-known/oauth-protected-resource so an MCP client that gets a 401 can
+# find out where to get a token. Same object as manifests/a5-tools/gateway/
+# extension.yaml.tmpl plus the oauthProtectedResource block; re-applying it
+# updates the broker in place.
+apiVersion: mcp.kuadrant.io/v1alpha1
+kind: MCPGatewayExtension
+metadata:
+  name: ${GATEWAY_NAME}
+  namespace: ${NS}
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: ${GATEWAY_NAME}
+    namespace: ${NS}
+    sectionName: mcp
+  httpRouteManagement: Enabled
+  publicHost: "${MCP_GATEWAY_HOST}"
+  privateHost: "${MCP_GATEWAY_HOST}:8080"
+  oauthProtectedResource:
+    resourceName: "MCP Gateway (${TENANT})"
+    resource: "${MCP_GATEWAY_URL}"
+    authorizationServers:
+      - "${REALM_ISSUER}"
+    bearerMethodsSupported: [header]
+    scopesSupported: [openid, groups, roles]

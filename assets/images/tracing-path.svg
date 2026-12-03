@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -10 1188 500" width="1188" height="500" font-family="'Red Hat Text','Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="-10" width="1188" height="500" fill="#ffffff"/>
+<text x="40.0" y="32.8" font-size="24" fill="#1e1e1e" text-anchor="start"><tspan x="40.0" dy="0.0">Why the agent&#x27;s spans take a detour: the box trusts public certificate authorities only</tspan></text>
+<rect x="40" y="90" width="420" height="250" rx="10" fill="none" stroke="#2f9e44" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="52.0" y="114.2" font-size="17" fill="#2f9e44" text-anchor="start"><tspan x="52.0" dy="0.0">Sandbox pod</tspan></text>
+<rect x="70" y="150" width="170" height="100" rx="10" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<text x="155.0" y="187.6" font-size="18" fill="#5f3dc4" text-anchor="middle"><tspan x="155.0" dy="0.0">Agent</tspan></text>
+<text x="155.0" y="209.3" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="155.0" dy="0.0">tracing plugin</tspan><tspan x="155.0" dy="16.2">emits OTLP spans</tspan></text>
+<rect x="270" y="150" width="160" height="100" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="350.0" y="186.9" font-size="16" fill="#2f9e44" text-anchor="middle"><tspan x="350.0" dy="0.0">Supervisor</tspan></text>
+<text x="350.0" y="208.1" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="350.0" dy="0.0">egress proxy</tspan><tspan x="350.0" dy="16.2">re-originates TLS</tspan></text>
+<path d="M240.0 200.0 L270.0 200.0" fill="none" stroke="#5f3dc4" stroke-width="2" marker-end="url(#ah)"/>
+<text x="60.0" y="287.4" font-size="13" fill="#2f9e44" text-anchor="start"><tspan x="60.0" dy="0.0">policy rule mlflow_tracing: mlflow-relay:8788, plain HTTP</tspan></text>
+<rect x="600" y="140" width="220" height="120" rx="10" fill="#c5f6fa" stroke="#0b7285" stroke-width="2"/>
+<text x="710.0" y="179.5" font-size="18" fill="#0b7285" text-anchor="middle"><tspan x="710.0" dy="0.0">mlflow-relay</tspan></text>
+<text x="710.0" y="201.2" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="710.0" dy="0.0">nginx in the namespace</tspan><tspan x="710.0" dy="16.2">HTTP in, HTTPS out,</tspan><tspan x="710.0" dy="16.2">verifies the service CA</tspan></text>
+<path d="M430.0 200.0 L600.0 200.0" fill="none" stroke="#2f9e44" stroke-width="2" marker-end="url(#ah)"/>
+<text x="440.0" y="171.4" font-size="12" fill="#2f9e44" text-anchor="start"><tspan x="440.0" dy="0.0">http://mlflow-relay:8788</tspan><tspan x="440.0" dy="15.0">/v1/traces</tspan></text>
+<rect x="940" y="140" width="240" height="120" rx="10" fill="#c5f6fa" stroke="#0b7285" stroke-width="2"/>
+<text x="1060.0" y="179.5" font-size="18" fill="#0b7285" text-anchor="middle"><tspan x="1060.0" dy="0.0">MLflow</tspan></text>
+<text x="1060.0" y="201.2" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1060.0" dy="0.0">RHOAI, port 8443</tspan><tspan x="1060.0" dy="16.2">certificate from the</tspan><tspan x="1060.0" dy="16.2">OpenShift service CA</tspan></text>
+<path d="M820.0 200.0 L940.0 200.0" fill="none" stroke="#0b7285" stroke-width="2" marker-end="url(#ah)"/>
+<text x="826.0" y="243.4" font-size="12" fill="#0b7285" text-anchor="start"><tspan x="826.0" dy="0.0">https, token for the</tspan><tspan x="826.0" dy="15.0">agent-tracing</tspan><tspan x="826.0" dy="15.0">ServiceAccount</tspan></text>
+<rect x="600" y="380" width="580" height="90" rx="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2"/>
+<text x="890.0" y="411.6" font-size="15" fill="#c92a2a" text-anchor="middle"><tspan x="890.0" dy="0.0">The direct route fails</tspan></text>
+<text x="890.0" y="432.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="890.0" dy="0.0">proxy allows mlflow:8443 (policy), then NET:FAIL:</tspan><tspan x="890.0" dy="16.2">its trust store has 147 public roots and no service CA</tspan></text>
+<path d="M430.0 240.0 L600.0 400.0" fill="none" stroke="#c92a2a" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#ah)"/>
+<rect x="940" y="290" width="240" height="70" rx="10" fill="#fff9db" stroke="#5c5f66" stroke-width="2"/>
+<text x="1060.0" y="319.4" font-size="14" fill="#1e1e1e" text-anchor="middle"><tspan x="1060.0" dy="0.0">One trace per turn</tspan></text>
+<text x="1060.0" y="340.0" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1060.0" dy="0.0">llm and tool.* spans under one root</tspan></text>
+</svg>

@@ -1,0 +1,78 @@
+# The example's operator console. Reads the plant directly and chats with the
+# agent through the agent relay (manifests/a7-console).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: water-plant-ui
+  namespace: ${NS}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: water-plant-ui
+  namespace: ${NS}
+  labels:
+    app.kubernetes.io/name: water-plant-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: water-plant-ui
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: water-plant-ui
+    spec:
+      serviceAccountName: water-plant-ui
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: ui
+          image: ${UI_IMAGE}
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            - { name: PLANT_API_URL, value: "http://plant-api.${NS}.svc:8080" }
+            - { name: AGENT_URL, value: "http://agent-relay.${NS}.svc:8787" }
+            - { name: AGENT_PROTOCOL, value: openai }
+            - { name: AGENT_MODEL, value: hermes-agent }
+            # Inert on this path: the relay forwards no bearer and Hermes
+            # accepts loopback callers. Set to the sandbox's API_SERVER_KEY if
+            # you point the console at a Hermes that checks it.
+            - { name: AGENT_API_KEY, value: "unused" }
+            - { name: ATTACK_SCHEDULER_ENABLED, value: "0" }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits:   { cpu: 300m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: water-plant-ui
+  namespace: ${NS}
+spec:
+  selector:
+    app.kubernetes.io/name: water-plant-ui
+  ports:
+    - { name: http, port: 8080, targetPort: http }
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: water-plant-ui
+  namespace: ${NS}
+  annotations:
+    haproxy.router.openshift.io/timeout: 600s
+spec:
+  to: { kind: Service, name: water-plant-ui }
+  port: { targetPort: http }
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

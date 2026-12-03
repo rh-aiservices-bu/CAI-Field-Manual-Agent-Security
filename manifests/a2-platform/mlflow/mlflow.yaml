@@ -1,0 +1,21 @@
+# MLflow is CLUSTER-SCOPED and must be named "mlflow"; both are enforced by the
+# operator's webhook. The workload is deployed into the RHOAI applications
+# namespace (redhat-ods-applications) and the UI appears at
+# <RHOAI dashboard host>/mlflow.
+apiVersion: mlflow.opendatahub.io/v1
+kind: MLflow
+metadata:
+  name: mlflow
+spec:
+  replicas: 1
+  # sqlite on the PVC is enough for one team's traces. Switch to postgresql via
+  # backendStoreUriFrom when several agents write at once.
+  backendStoreUri: "sqlite:////mlflow/mlflow.db"
+  serveArtifacts: true
+  artifactsDestination: "file:///mlflow/artifacts"
+  storage:
+    accessModes: [ReadWriteOnce]
+    resources:
+      requests:
+        storage: 20Gi
+    # storageClassName: <set to pin a class; empty means the cluster default>

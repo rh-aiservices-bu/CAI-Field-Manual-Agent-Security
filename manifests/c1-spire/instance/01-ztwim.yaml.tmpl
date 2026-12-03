@@ -1,0 +1,17 @@
+# Every CR in this directory is a cluster singleton the operator requires to
+# be named `cluster`. Apply them in file order and wait for each to be Ready:
+# the server before the agent, the CSI driver before anything mounts an SVID,
+# the OIDC provider last.
+apiVersion: operator.openshift.io/v1alpha1
+kind: ZeroTrustWorkloadIdentityManager
+metadata:
+  name: cluster
+spec:
+  # Part of every SVID this cluster issues:
+  #   spiffe://${TRUST_DOMAIN}/ns/<namespace>/sa/<serviceaccount>
+  # Fixed on purpose, not derived from the cluster domain: a trust domain that
+  # changed with the cluster would invalidate every Keycloak client id and
+  # policy predicate built on it.
+  trustDomain: "${TRUST_DOMAIN}"
+  clusterName: "${SPIRE_CLUSTER_NAME}"
+  bundleConfigMap: spire-bundle

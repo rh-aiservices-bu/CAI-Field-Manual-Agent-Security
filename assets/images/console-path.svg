@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -10 1340 420" width="1340" height="420" font-family="'Red Hat Text','Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="-10" width="1340" height="420" fill="#ffffff"/>
+<text x="40.0" y="32.8" font-size="24" fill="#1e1e1e" text-anchor="start"><tspan x="40.0" dy="0.0">The console never holds the gateway&#x27;s certificate; a relay does</tspan></text>
+<rect x="40" y="150" width="170" height="90" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="125.0" y="190.7" font-size="18" fill="#495057" text-anchor="middle"><tspan x="125.0" dy="0.0">Browser</tspan></text>
+<text x="125.0" y="212.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="125.0" dy="0.0">the operator</tspan></text>
+<rect x="290" y="150" width="200" height="90" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="390.0" y="182.3" font-size="17" fill="#495057" text-anchor="middle"><tspan x="390.0" dy="0.0">Console</tspan></text>
+<text x="390.0" y="203.7" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="390.0" dy="0.0">water-plant-ui</tspan><tspan x="390.0" dy="16.2">plain HTTP to the agent</tspan></text>
+<path d="M210.0 195.0 L290.0 195.0" fill="none" stroke="#495057" stroke-width="2" marker-end="url(#ah)"/>
+<text x="215.0" y="179.4" font-size="12" fill="#495057" text-anchor="start"><tspan x="215.0" dy="0.0">Route (https)</tspan></text>
+<rect x="570" y="150" width="210" height="90" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="675.0" y="182.3" font-size="17" fill="#2f9e44" text-anchor="middle"><tspan x="675.0" dy="0.0">agent-relay</tspan></text>
+<text x="675.0" y="203.7" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="675.0" dy="0.0">nginx with the client</tspan><tspan x="675.0" dy="16.2">certificate (mTLS)</tspan></text>
+<path d="M490.0 195.0 L570.0 195.0" fill="none" stroke="#495057" stroke-width="2" marker-end="url(#ah)"/>
+<text x="492.0" y="256.4" font-size="12" fill="#495057" text-anchor="start"><tspan x="492.0" dy="0.0">http://agent-relay:8787</tspan></text>
+<rect x="860" y="150" width="200" height="90" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="960.0" y="190.4" font-size="17" fill="#2f9e44" text-anchor="middle"><tspan x="960.0" dy="0.0">OpenShell gateway</tspan></text>
+<text x="960.0" y="211.8" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="960.0" dy="0.0">routes by Host header</tspan></text>
+<path d="M780.0 195.0 L860.0 195.0" fill="none" stroke="#2f9e44" stroke-width="2" marker-end="url(#ah)"/>
+<text x="778.0" y="121.4" font-size="12" fill="#2f9e44" text-anchor="start"><tspan x="778.0" dy="0.0">https + mTLS</tspan><tspan x="778.0" dy="15.0">Host: default--hermes--openai.openshell.localhost</tspan></text>
+<rect x="1140" y="150" width="200" height="90" rx="10" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<text x="1240.0" y="182.3" font-size="17" fill="#5f3dc4" text-anchor="middle"><tspan x="1240.0" dy="0.0">Sandbox</tspan></text>
+<text x="1240.0" y="203.7" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1240.0" dy="0.0">service exposed:</tspan><tspan x="1240.0" dy="16.2">127.0.0.1:8080</tspan></text>
+<path d="M1060.0 195.0 L1140.0 195.0" fill="none" stroke="#2f9e44" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1064.0" y="259.4" font-size="12" fill="#2f9e44" text-anchor="start"><tspan x="1064.0" dy="0.0">exec tunnel</tspan></text>
+<rect x="40" y="320" width="1300" height="70" rx="10" fill="#fff9db" stroke="#5c5f66" stroke-width="2"/>
+<text x="690.0" y="359.6" font-size="14" fill="#1e1e1e" text-anchor="middle"><tspan x="690.0" dy="0.0">Only the relay holds the certificate. The console keeps the same contract it has with any agent: an OpenAI-style chat endpoint.</tspan></text>
+</svg>

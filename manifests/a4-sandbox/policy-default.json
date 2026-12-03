@@ -1,0 +1,28 @@
+{
+ "created_at_ms": 1796243762289,
+ "loaded_at_ms": 1796243762548,
+ "policy": {
+  "filesystem_policy": {
+   "include_workdir": true,
+   "read_only": [
+    "/usr",
+    "/lib",
+    "/proc",
+    "/dev/urandom",
+    "/app",
+    "/etc",
+    "/var/log"
+   ],
+   "read_write": [
+    "/tmp",
+    "/dev/null"
+   ]
+  },
+  "landlock": {
+   "compatibility": "best_effort"
+  },
+  "version": 1
+ },
+ "sandbox": "hermes",
+ "scope": "sandbox"
+}

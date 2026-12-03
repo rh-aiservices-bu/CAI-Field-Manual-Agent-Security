@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -10 1900 1080" width="1900" height="1080" font-family="'Red Hat Text','Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="-10" width="1900" height="1080" fill="#ffffff"/>
+<text x="40.0" y="34.7" font-size="26" fill="#1e1e1e" text-anchor="start"><tspan x="40.0" dy="0.0">One tool call, hop by hop</tspan></text>
+<text x="40.0" y="58.2" font-size="15" fill="#5c5f66" text-anchor="start"><tspan x="40.0" dy="0.0">Left to right: what travels on each arrow. Numbers are the hops the Architecture page lists.</tspan></text>
+<text x="40.0" y="104.2" font-size="15" fill="#5f3dc4" text-anchor="start"><tspan x="40.0" dy="0.0">THE QUESTION COMES IN</tspan></text>
+<rect x="40" y="120" width="220" height="90" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="150.0" y="160.7" font-size="18" fill="#495057" text-anchor="middle"><tspan x="150.0" dy="0.0">Human + UI</tspan></text>
+<text x="150.0" y="182.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="150.0" dy="0.0">water-plant-ui</tspan></text>
+<path d="M260.0 165.0 L340.0 165.0" fill="none" stroke="#495057" stroke-width="2" marker-end="url(#ah)"/>
+<text x="262.0" y="149.4" font-size="12" fill="#495057" text-anchor="start"><tspan x="262.0" dy="0.0">1. POST /chat</tspan></text>
+<rect x="340" y="120" width="220" height="90" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="450.0" y="151.9" font-size="16" fill="#495057" text-anchor="middle"><tspan x="450.0" dy="0.0">Agent relay</tspan></text>
+<text x="450.0" y="173.1" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="450.0" dy="0.0">holds the gateway&#x27;s</tspan><tspan x="450.0" dy="16.2">client certificate</tspan></text>
+<path d="M560.0 165.0 L640.0 165.0" fill="none" stroke="#495057" stroke-width="2" marker-end="url(#ah)"/>
+<text x="562.0" y="149.4" font-size="12" fill="#495057" text-anchor="start"><tspan x="562.0" dy="0.0">2. over mTLS</tspan></text>
+<rect x="640" y="90" width="560" height="420" rx="10" fill="none" stroke="#2f9e44" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="652.0" y="115.1" font-size="18" fill="#2f9e44" text-anchor="start"><tspan x="652.0" dy="0.0">Sandbox pod</tspan></text>
+<rect x="670" y="130" width="230" height="90" rx="10" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<text x="785.0" y="171.4" font-size="20" fill="#5f3dc4" text-anchor="middle"><tspan x="785.0" dy="0.0">Agent</tspan></text>
+<text x="785.0" y="193.7" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="785.0" dy="0.0">decides to call a tool</tspan></text>
+<rect x="940" y="130" width="230" height="90" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="1055.0" y="170.7" font-size="18" fill="#2f9e44" text-anchor="middle"><tspan x="1055.0" dy="0.0">Supervisor</tspan></text>
+<text x="1055.0" y="192.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1055.0" dy="0.0">PID 1; the proxy</tspan></text>
+<path d="M900.0 175.0 L940.0 175.0" fill="none" stroke="#5f3dc4" stroke-width="2" marker-end="url(#ah)"/>
+<text x="846.0" y="233.4" font-size="12" fill="#5f3dc4" text-anchor="start"><tspan x="846.0" dy="0.0">3. tools/call</tspan></text>
+<text x="40.0" y="274.2" font-size="15" fill="#1971c2" text-anchor="start"><tspan x="40.0" dy="0.0">THE IDENTITY IS MINTED (only when no cached token)</tspan></text>
+<rect x="670" y="300" width="230" height="80" rx="10" fill="#d0ebff" stroke="#1971c2" stroke-width="2"/>
+<text x="785.0" y="335.5" font-size="15" fill="#1971c2" text-anchor="middle"><tspan x="785.0" dy="0.0">Workload API</tspan><tspan x="785.0" dy="18.8">socket</tspan></text>
+<path d="M1000.0 220.0 L760.0 300.0" fill="none" stroke="#1971c2" stroke-width="2" marker-end="url(#ah)"/>
+<text x="620.0" y="263.4" font-size="12" fill="#1971c2" text-anchor="start"><tspan x="620.0" dy="0.0">4. FetchJWTSVID -&gt; the sandbox&#x27;s badge</tspan></text>
+<rect x="940" y="300" width="230" height="170" rx="10" fill="#fff9db" stroke="#5c5f66" stroke-width="2"/>
+<text x="1055.0" y="354.4" font-size="14" fill="#1e1e1e" text-anchor="middle"><tspan x="1055.0" dy="0.0">What the supervisor</tspan><tspan x="1055.0" dy="17.5">now holds</tspan></text>
+<text x="1055.0" y="392.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1055.0" dy="0.0">its own SVID (5 min)</tspan><tspan x="1055.0" dy="16.2">no operator credential</tspan><tspan x="1055.0" dy="16.2">no Keycloak token</tspan></text>
+<rect x="1260" y="120" width="260" height="100" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="1390.0" y="157.6" font-size="18" fill="#2f9e44" text-anchor="middle"><tspan x="1390.0" dy="0.0">OpenShell gateway</tspan></text>
+<text x="1390.0" y="179.3" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1390.0" dy="0.0">holds the operator&#x27;s token</tspan><tspan x="1390.0" dy="16.2">has its own SVID</tspan></text>
+<path d="M1170.0 160.0 L1260.0 160.0" fill="none" stroke="#2f9e44" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1172.0" y="143.4" font-size="12" fill="#2f9e44" text-anchor="start"><tspan x="1172.0" dy="0.0">5. intermediate, please</tspan></text>
+<rect x="1600" y="120" width="300" height="120" rx="10" fill="#f3d9fa" stroke="#9c36b5" stroke-width="2"/>
+<text x="1750.0" y="168.2" font-size="20" fill="#9c36b5" text-anchor="middle"><tspan x="1750.0" dy="0.0">Keycloak (the realm)</tspan></text>
+<text x="1750.0" y="190.6" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1750.0" dy="0.0">two federated clients:</tspan><tspan x="1750.0" dy="16.2">delegation-broker, the agent</tspan></text>
+<path d="M1520.0 150.0 L1600.0 150.0" fill="none" stroke="#9c36b5" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1522.0" y="107.4" font-size="12" fill="#9c36b5" text-anchor="start"><tspan x="1522.0" dy="0.0">6. exchange #1</tspan><tspan x="1522.0" dy="15.0">(gateway SVID + stored token)</tspan></text>
+<path d="M1600.0 200.0 L1520.0 200.0" fill="none" stroke="#9c36b5" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1522.0" y="217.4" font-size="12" fill="#9c36b5" text-anchor="start"><tspan x="1522.0" dy="0.0">7. intermediate token</tspan><tspan x="1522.0" dy="15.0">aud = sandbox SPIFFE ID</tspan></text>
+<path d="M1260.0 210.0 L1170.0 240.0" fill="none" stroke="#2f9e44" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1178.0" y="247.4" font-size="12" fill="#2f9e44" text-anchor="start"><tspan x="1178.0" dy="0.0">8. intermediate only</tspan></text>
+<path d="M1170.0 330.0 L1600.0 240.0" fill="none" stroke="#9c36b5" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1300.0" y="311.4" font-size="12" fill="#9c36b5" text-anchor="start"><tspan x="1300.0" dy="0.0">9. exchange #2 (sandbox SVID + intermediate)</tspan></text>
+<path d="M1600.0 260.0 L1170.0 400.0" fill="none" stroke="#9c36b5" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1300.0" y="391.4" font-size="12" fill="#9c36b5" text-anchor="start"><tspan x="1300.0" dy="0.0">10. FINAL token: sub=operator, azp=sandbox SPIFFE ID,</tspan><tspan x="1300.0" dy="15.0">      roles = operator ∩ agent</tspan></text>
+<rect x="1600" y="300" width="300" height="90" rx="10" fill="#d0ebff" stroke="#1971c2" stroke-width="2"/>
+<text x="1750.0" y="331.9" font-size="16" fill="#1971c2" text-anchor="middle"><tspan x="1750.0" dy="0.0">SPIRE OIDC provider</tspan></text>
+<text x="1750.0" y="353.1" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1750.0" dy="0.0">Keycloak verifies both SVIDs</tspan><tspan x="1750.0" dy="16.2">against this JWKS</tspan></text>
+<path d="M1750.0 300.0 L1750.0 240.0" fill="none" stroke="#1971c2" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#ah)"/>
+<text x="40.0" y="564.2" font-size="15" fill="#e8590c" text-anchor="start"><tspan x="40.0" dy="0.0">THE GATE DECIDES</tspan></text>
+<rect x="640" y="580" width="860" height="300" rx="10" fill="none" stroke="#e8590c" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="652.0" y="605.1" font-size="18" fill="#e8590c" text-anchor="start"><tspan x="652.0" dy="0.0">MCP Gateway (one Envoy, two listeners)</tspan></text>
+<rect x="670" y="630" width="300" height="110" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="820.0" y="672.6" font-size="18" fill="#e8590c" text-anchor="middle"><tspan x="820.0" dy="0.0">listener mcp</tspan></text>
+<text x="820.0" y="694.4" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="820.0" dy="0.0">mcp-auth-policy:</tspan><tspan x="820.0" dy="16.2">a valid realm JWT, or 401</tspan></text>
+<rect x="1040" y="630" width="300" height="110" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="1190.0" y="672.6" font-size="18" fill="#e8590c" text-anchor="middle"><tspan x="1190.0" dy="0.0">listener mcps</tspan></text>
+<text x="1190.0" y="694.4" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1190.0" dy="0.0">mcp-authz-policy:</tspan><tspan x="1190.0" dy="16.2">tool:X in roles AND azp == agent</tspan></text>
+<rect x="670" y="770" width="670" height="90" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="1005.0" y="809.8" font-size="15" fill="#495057" text-anchor="middle"><tspan x="1005.0" dy="0.0">broker (hair-pin between the two listeners)</tspan></text>
+<text x="1005.0" y="830.6" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1005.0" dy="0.0">stamps x-mcp-servername, x-mcp-toolname, x-mcp-method on the way through</tspan></text>
+<path d="M1050.0 470.0 L820.0 630.0" fill="none" stroke="#e8590c" stroke-width="2" marker-end="url(#ah)"/>
+<text x="560.0" y="541.4" font-size="12" fill="#e8590c" text-anchor="start"><tspan x="560.0" dy="0.0">11. tools/call + Bearer &lt;final token&gt;</tspan><tspan x="560.0" dy="15.0">(placed by the proxy, only for this host)</tspan></text>
+<path d="M970.0 685.0 L1040.0 685.0" fill="none" stroke="#e8590c" stroke-width="2" marker-end="url(#ah)"/>
+<text x="980.0" y="671.4" font-size="12" fill="#e8590c" text-anchor="start"><tspan x="980.0" dy="0.0">12-13</tspan></text>
+<rect x="1380" y="630" width="110" height="110" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="1435.0" y="679.8" font-size="15" fill="#e8590c" text-anchor="middle"><tspan x="1435.0" dy="0.0">Authorino</tspan></text>
+<text x="1435.0" y="700.6" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1435.0" dy="0.0">decides</tspan></text>
+<path d="M1340.0 685.0 L1380.0 685.0" fill="none" stroke="#e8590c" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1340.0" y="671.4" font-size="12" fill="#e8590c" text-anchor="start"><tspan x="1340.0" dy="0.0">14. check</tspan></text>
+<rect x="1600" y="600" width="300" height="110" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="1750.0" y="632.2" font-size="15" fill="#e8590c" text-anchor="middle"><tspan x="1750.0" dy="0.0">On allow: writes</tspan><tspan x="1750.0" dy="18.8">x-agent-actor</tspan></text>
+<text x="1750.0" y="671.9" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1750.0" dy="0.0">{&quot;chain&quot;:[{subject: operator},</tspan><tspan x="1750.0" dy="16.2">{agent: spiffe://.../sandbox}]}</tspan></text>
+<path d="M1490.0 685.0 L1600.0 655.0" fill="none" stroke="#e8590c" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1530.0" y="671.4" font-size="12" fill="#e8590c" text-anchor="start"><tspan x="1530.0" dy="0.0">15</tspan></text>
+<rect x="1600" y="760" width="300" height="90" rx="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2"/>
+<text x="1750.0" y="800.5" font-size="15" fill="#c92a2a" text-anchor="middle"><tspan x="1750.0" dy="0.0">On deny: 403</tspan><tspan x="1750.0" dy="18.8">&quot;Insufficient permissions&quot;</tspan></text>
+<path d="M1490.0 700.0 L1600.0 800.0" fill="none" stroke="#c92a2a" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1530.0" y="781.4" font-size="12" fill="#c92a2a" text-anchor="start"><tspan x="1530.0" dy="0.0">15&#x27;</tspan></text>
+<text x="40.0" y="944.2" font-size="15" fill="#495057" text-anchor="start"><tspan x="40.0" dy="0.0">THE TOOL RUNS</tspan></text>
+<rect x="640" y="960" width="300" height="90" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="790.0" y="992.6" font-size="18" fill="#495057" text-anchor="middle"><tspan x="790.0" dy="0.0">MCP server</tspan></text>
+<text x="790.0" y="1014.4" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="790.0" dy="0.0">telemetry-mcp, ...</tspan><tspan x="790.0" dy="16.2">never reads the Bearer</tspan></text>
+<rect x="1040" y="960" width="300" height="90" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="1190.0" y="992.6" font-size="18" fill="#495057" text-anchor="middle"><tspan x="1190.0" dy="0.0">Your API</tspan></text>
+<text x="1190.0" y="1014.4" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1190.0" dy="0.0">plant-api in the example</tspan><tspan x="1190.0" dy="16.2">no identity reaches it</tspan></text>
+<path d="M1190.0 740.0 L790.0 960.0" fill="none" stroke="#495057" stroke-width="2" marker-end="url(#ah)"/>
+<text x="790.0" y="916.4" font-size="12" fill="#495057" text-anchor="start"><tspan x="790.0" dy="0.0">16. JSON-RPC body + x-agent-actor</tspan><tspan x="790.0" dy="15.0">(Bearer NOT forwarded)</tspan></text>
+<path d="M940.0 1005.0 L1040.0 1005.0" fill="none" stroke="#495057" stroke-width="2" marker-end="url(#ah)"/>
+<text x="945.0" y="991.4" font-size="12" fill="#495057" text-anchor="start"><tspan x="945.0" dy="0.0">17. GET /pumps/4</tspan></text>
+<path d="M640.0 1005.0 L150.0 220.0" fill="none" stroke="#495057" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#ah)"/>
+<text x="160.0" y="611.4" font-size="12" fill="#495057" text-anchor="start"><tspan x="160.0" dy="0.0">18. the answer travels back, unchecked</tspan></text>
+<rect x="1420" y="960" width="480" height="90" rx="10" fill="#fff9db" stroke="#5c5f66" stroke-width="2"/>
+<text x="1660.0" y="1001.1" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="1660.0" dy="0.0">Only tools/call makes hop 12-13. initialize, tools/list and pings</tspan><tspan x="1660.0" dy="16.2">go straight from the broker to the MCP server&#x27;s Service.</tspan></text>
+</svg>

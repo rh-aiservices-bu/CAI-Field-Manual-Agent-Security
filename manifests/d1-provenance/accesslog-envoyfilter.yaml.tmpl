@@ -1,0 +1,92 @@
+# The gateway writes its verified decision down twice: one access-log line per
+# request (durable, in the Envoy pod's stdout) and one OTLP span per request
+# to the collector in this namespace. Both read the SAME request headers the
+# AuthPolicy populated, so nothing per MCP server is involved: a server
+# registered tomorrow is covered the moment it appears.
+#
+# An EnvoyFilter rather than an istio Telemetry CR: Telemetry's customTags
+# cannot read arbitrary request headers into a tracing provider that is not in
+# meshConfig.extensionProviders, and the mesh config is not ours to edit.
+#
+# A tool call crosses this Envoy twice. Only the second hop (authority
+# <server>.mcp.local) carries the tool name and the actor; read that line.
+# Protocol traffic (initialize, tools/list) never reaches the mcps listener.
+#
+# jti is NOT a per-call id: the exchanged token is cached (cache_ttl_seconds),
+# so calls within the TTL share one jti. The per-call join key is x-request-id.
+apiVersion: networking.istio.io/v1alpha3
+kind: EnvoyFilter
+metadata:
+  name: mcp-provenance-accesslog
+  namespace: ${NS}
+spec:
+  workloadSelector:
+    labels:
+      gateway.networking.k8s.io/gateway-name: ${GATEWAY_NAME}
+  configPatches:
+    - applyTo: NETWORK_FILTER
+      match:
+        context: GATEWAY
+        listener:
+          filterChain:
+            filter:
+              name: envoy.filters.network.http_connection_manager
+      patch:
+        # MERGE appends to the repeated access_log field; the gateway's own
+        # stdout logger is kept and this one added beside it.
+        operation: MERGE
+        value:
+          typed_config:
+            '@type': type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+            access_log:
+              - name: agent-security-provenance
+                typed_config:
+                  '@type': type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog
+                  log_format:
+                    text_format_source:
+                      inline_string: "AGENT-ACTOR ts=%START_TIME(%Y-%m-%dT%H:%M:%S.%3fZ)% reqid=%REQ(X-REQUEST-ID)% authority=%REQ(:AUTHORITY)% path=%REQ(:PATH)% tool=%REQ(X-MCP-TOOLNAME)% server=%REQ(X-MCP-SERVERNAME)% mcpmethod=%REQ(X-MCP-METHOD)% actor=%REQ(X-AGENT-ACTOR)% status=%RESPONSE_CODE% dur=%DURATION%\n"
+            tracing:
+              provider:
+                name: envoy.tracers.opentelemetry
+                typed_config:
+                  '@type': type.googleapis.com/envoy.config.trace.v3.OpenTelemetryConfig
+                  service_name: "mcp-gateway-${TENANT}"
+                  http_service:
+                    http_uri:
+                      uri: "http://mcp-provenance-collector.${NS}.svc.cluster.local:4318/v1/traces"
+                      cluster: provenance_otlp
+                      timeout: 5s
+              # Every call, not a sample: this is an audit record.
+              random_sampling: { value: 100 }
+              client_sampling: { value: 100 }
+              overall_sampling: { value: 100 }
+              custom_tags:
+                - tag: provenance.actor
+                  request_header: { name: x-agent-actor, default_value: "none" }
+                - tag: provenance.tool
+                  request_header: { name: x-mcp-toolname, default_value: "none" }
+                - tag: provenance.server
+                  request_header: { name: x-mcp-servername, default_value: "none" }
+                - tag: provenance.mcp_method
+                  request_header: { name: x-mcp-method, default_value: "none" }
+    # The cluster the tracer exports to, defined here rather than relying on
+    # istio's generated outbound|4318||... name.
+    - applyTo: CLUSTER
+      match:
+        context: GATEWAY
+      patch:
+        operation: ADD
+        value:
+          name: provenance_otlp
+          type: STRICT_DNS
+          connect_timeout: 1s
+          lb_policy: ROUND_ROBIN
+          load_assignment:
+            cluster_name: provenance_otlp
+            endpoints:
+              - lb_endpoints:
+                  - endpoint:
+                      address:
+                        socket_address:
+                          address: "mcp-provenance-collector.${NS}.svc.cluster.local"
+                          port_value: 4318

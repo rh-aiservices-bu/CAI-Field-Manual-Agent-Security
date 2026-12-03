@@ -1,0 +1,16 @@
+apiVersion: operator.openshift.io/v1alpha1
+kind: SpireAgent
+metadata:
+  name: cluster
+spec:
+  # k8sPSAT: the agent on each node proves which node it is with a token the
+  # kubelet projects, not a shared secret. The workload attestor then
+  # identifies the specific pod, so an SVID is bound to a pod on a node.
+  nodeAttestor:
+    k8sPSATEnabled: "true"
+  workloadAttestors:
+    k8sEnabled: "true"
+    workloadAttestorsVerification:
+      type: auto
+  logLevel: info
+  logFormat: text

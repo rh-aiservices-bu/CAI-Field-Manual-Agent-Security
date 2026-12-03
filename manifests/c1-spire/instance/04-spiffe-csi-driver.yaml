@@ -1,0 +1,9 @@
+apiVersion: operator.openshift.io/v1alpha1
+kind: SpiffeCSIDriver
+metadata:
+  name: cluster
+spec:
+  # How a workload receives its SVID: a csi.spiffe.io volume that mounts the
+  # Workload API socket. No Secret, no env var, nothing in git.
+  pluginName: csi.spiffe.io
+  agentSocketPath: /run/spire/agent-sockets

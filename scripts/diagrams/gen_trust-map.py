@@ -1,0 +1,25 @@
+"""Diagram - trust map: who verifies whom, with which key (reference/keycloak-trust)."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from exdraw import Doc, C
+
+d = Doc()
+d.text(40, 10, "Trust map: who verifies whom, with which key", 26)
+d.box(520, 70, 300, 100, "SPIRE Server", "spire", 22, sub="root of workload trust")
+d.box(80, 260, 280, 100, "SPIRE Agent", "spire", 20, sub="trusts the server's bundle")
+d.box(520, 260, 300, 100, "OIDC Discovery Provider", "spire", 17, sub="re-publishes the JWT keys")
+d.box(960, 260, 300, 100, "Kubernetes API", "k8s", 20, sub="TokenReview")
+d.box(80, 460, 280, 100, "OpenShell\nsupervisor + gateway", "os", 16)
+d.box(520, 460, 300, 100, "Keycloak realm", "kc", 22, sub="own signing keys")
+d.box(960, 460, 300, 100, "MCP Gateway\n(Authorino)", "gw", 18)
+d.arrow(300, 258, 560, 172, "agent SVID (signed by the server)", C["spire"][0], lx=250, ly=190)
+d.arrow(820, 120, 1100, 258, "server checks the agent's PSAT", C["k8s"][0], lx=900, ly=160)
+d.arrow(670, 172, 670, 258, "JWT keys", C["spire"][0], lx=680, ly=200)
+d.arrow(220, 362, 220, 458, "workload SVIDs", C["spire"][0], lx=230, ly=395)
+d.arrow(362, 510, 518, 510, "JWT-SVID as client auth", C["kc"][0], lx=365, ly=480)
+d.arrow(670, 458, 670, 362, "Keycloak fetches the JWKS\nto verify the SVID", C["spire"][0], lx=680, ly=390)
+d.arrow(822, 510, 958, 510, "Authorino fetches\nthe realm's JWKS", C["kc"][0], lx=830, ly=525)
+d.arrow(220, 562, 1110, 600, None, C["gw"][0])
+d.text(500, 600, "Bearer = the Keycloak token (NOT the SVID)", 15, C["gw"][0])
+d.box(80, 660, 1180, 80, "Two independent roots: SPIRE signs WORKLOAD identity. Keycloak signs USER identity + permissions.\nKeycloak bridges them: it accepts a SPIRE-signed SVID and mints its own token that names both.", "note", 15)
+d.save(sys.argv[1])

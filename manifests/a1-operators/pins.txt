@@ -1,0 +1,10 @@
+# Every CSV an InstallPlan may contain before scripts/approve-installplans.sh approves it.
+# One line per CSV; the operator's own pin plus the dependencies OLM resolves with it.
+# Keycloak (b1-keycloak) and ZTWIM (c1-spire) add their own lines in their directories.
+agent-sandbox-operator.v0.9.0
+rhods-operator.3.5.0
+rhcl-operator.v1.4.3
+authorino-operator.v1.4.3
+limitador-operator.v1.4.2
+dns-operator.v1.4.2
+mcp-gateway.v0.7.1

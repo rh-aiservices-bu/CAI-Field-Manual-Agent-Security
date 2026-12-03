@@ -1,0 +1,10 @@
+# One Kuadrant per cluster. It reconciles AuthPolicies in every namespace;
+# Authorino and Limitador instances land in this namespace and serve all of
+# them. Per-tenant isolation comes from each AuthPolicy targeting that tenant's
+# own Gateway, not from separate Authorino instances.
+apiVersion: kuadrant.io/v1beta1
+kind: Kuadrant
+metadata:
+  name: kuadrant
+  namespace: kuadrant-system
+spec: {}

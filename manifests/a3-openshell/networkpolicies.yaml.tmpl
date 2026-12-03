@@ -1,0 +1,46 @@
+# Ingress closed down around OpenShell:
+#   gateway  <- the CLI pod and sandbox pods (supervisor callbacks)
+#   sandbox  <- the gateway's exec tunnel on 2222, nothing else
+# Sandbox pods are selected by agents.x-k8s.io/sandbox-name-hash, which the
+# Agent Sandbox controller stamps on every sandbox pod.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: openshell-gateway-ingress
+  namespace: ${NS}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: openshell
+      app.kubernetes.io/instance: ${OPENSHELL_RELEASE}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: openshell-cli
+        - podSelector:
+            matchExpressions:
+              - key: agents.x-k8s.io/sandbox-name-hash
+                operator: Exists
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: openshell-sandbox-ingress
+  namespace: ${NS}
+spec:
+  podSelector:
+    matchExpressions:
+      - key: agents.x-k8s.io/sandbox-name-hash
+        operator: Exists
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: openshell
+              app.kubernetes.io/instance: ${OPENSHELL_RELEASE}
+      ports:
+        - port: 2222
+          protocol: TCP

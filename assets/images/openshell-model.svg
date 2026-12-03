@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -10 1310 520" width="1310" height="520" font-family="'Red Hat Text','Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="-10" width="1310" height="520" fill="#ffffff"/>
+<text x="40.0" y="32.8" font-size="24" fill="#1e1e1e" text-anchor="start"><tspan x="40.0" dy="0.0">A credential the agent can use but never read</tspan></text>
+<rect x="40" y="120" width="230" height="90" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="155.0" y="152.6" font-size="18" fill="#495057" text-anchor="middle"><tspan x="155.0" dy="0.0">You</tspan></text>
+<text x="155.0" y="174.3" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="155.0" dy="0.0">openshell provider create</tspan><tspan x="155.0" dy="16.2">--credential OPENAI_API_KEY=...</tspan></text>
+<rect x="40" y="290" width="230" height="120" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="155.0" y="329.5" font-size="18" fill="#2f9e44" text-anchor="middle"><tspan x="155.0" dy="0.0">OpenShell gateway</tspan></text>
+<text x="155.0" y="351.2" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="155.0" dy="0.0">encrypted credential store</tspan><tspan x="155.0" dy="16.2">profile: which host the key</tspan><tspan x="155.0" dy="16.2">may be sent to</tspan></text>
+<path d="M155.0 210.0 L155.0 290.0" fill="none" stroke="#495057" stroke-width="2" marker-end="url(#ah)"/>
+<text x="165.0" y="250.3" font-size="13" fill="#495057" text-anchor="start"><tspan x="165.0" dy="0.0">the real key, once</tspan></text>
+<rect x="360" y="70" width="560" height="420" rx="10" fill="none" stroke="#2f9e44" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="372.0" y="95.1" font-size="18" fill="#2f9e44" text-anchor="start"><tspan x="372.0" dy="0.0">Sandbox pod</tspan></text>
+<rect x="400" y="130" width="200" height="100" rx="10" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<text x="500.0" y="160.1" font-size="20" fill="#5f3dc4" text-anchor="middle"><tspan x="500.0" dy="0.0">Agent</tspan></text>
+<text x="500.0" y="182.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="500.0" dy="0.0">sees only</tspan><tspan x="500.0" dy="16.2">OPENAI_API_KEY=</tspan><tspan x="500.0" dy="16.2">openshell:resolve:env:...</tspan></text>
+<rect x="680" y="130" width="200" height="100" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="780.0" y="167.6" font-size="18" fill="#2f9e44" text-anchor="middle"><tspan x="780.0" dy="0.0">Supervisor</tspan></text>
+<text x="780.0" y="189.3" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="780.0" dy="0.0">first process</tspan><tspan x="780.0" dy="16.2">proxies every connection</tspan></text>
+<path d="M270.0 330.0 L400.0 330.0" fill="none" stroke="#2f9e44" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#ah)"/>
+<text x="272.0" y="305.4" font-size="12" fill="#2f9e44" text-anchor="start"><tspan x="272.0" dy="0.0">placeholder + policy</tspan><tspan x="272.0" dy="15.0">(not the key)</tspan></text>
+<rect x="400" y="290" width="480" height="90" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="640.0" y="321.6" font-size="15" fill="#2f9e44" text-anchor="middle"><tspan x="640.0" dy="0.0">Proxy at the door</tspan></text>
+<text x="640.0" y="342.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="640.0" dy="0.0">request leaves -&gt; placeholder matched against the profile</tspan><tspan x="640.0" dy="16.2">-&gt; real key written into the header</tspan></text>
+<path d="M600.0 180.0 L680.0 180.0" fill="none" stroke="#5f3dc4" stroke-width="2" marker-end="url(#ah)"/>
+<text x="585.0" y="119.4" font-size="12" fill="#5f3dc4" text-anchor="start"><tspan x="585.0" dy="0.0">Authorization: Bearer &lt;placeholder&gt;</tspan></text>
+<path d="M780.0 230.0 L780.0 290.0" fill="none" stroke="#2f9e44" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="400" y="405" width="480" height="60" rx="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2"/>
+<text x="640.0" y="439.2" font-size="13" fill="#c92a2a" text-anchor="middle"><tspan x="640.0" dy="0.0">Any other destination, or any binary not on the rule: DENIED in the audit log</tspan></text>
+<rect x="1010" y="280" width="300" height="100" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="1160.0" y="317.6" font-size="18" fill="#495057" text-anchor="middle"><tspan x="1160.0" dy="0.0">Model endpoint</tspan></text>
+<text x="1160.0" y="339.4" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1160.0" dy="0.0">receives</tspan><tspan x="1160.0" dy="16.2">Authorization: Bearer &lt;real key&gt;</tspan></text>
+<path d="M880.0 330.0 L1010.0 330.0" fill="none" stroke="#2f9e44" stroke-width="2" marker-end="url(#ah)"/>
+<text x="890.0" y="303.4" font-size="12" fill="#2f9e44" text-anchor="start"><tspan x="890.0" dy="0.0">only to the</tspan><tspan x="890.0" dy="15.0">profile&#x27;s host</tspan></text>
+<rect x="1010" y="120" width="300" height="110" rx="10" fill="#fff9db" stroke="#5c5f66" stroke-width="2"/>
+<text x="1160.0" y="153.5" font-size="15" fill="#1e1e1e" text-anchor="middle"><tspan x="1160.0" dy="0.0">What this buys</tspan></text>
+<text x="1160.0" y="174.3" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1160.0" dy="0.0">an agent tricked into printing its</tspan><tspan x="1160.0" dy="16.2">environment leaks a placeholder</tspan><tspan x="1160.0" dy="16.2">that works only from inside this box</tspan></text>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -10 1330 700" width="1330" height="700" font-family="'Red Hat Text','Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="-10" width="1330" height="700" fill="#ffffff"/>
+<text x="40.0" y="32.8" font-size="24" fill="#1e1e1e" text-anchor="start"><tspan x="40.0" dy="0.0">One Argo CD sync, in order: what each wave applies, and where the two Jobs sit</tspan></text>
+<path d="M80.0 80.0 L80.0 640.0" fill="none" stroke="#5c5f66" stroke-width="2" marker-end="url(#ah)"/>
+<text x="20.0" y="663.3" font-size="14" fill="#5c5f66" text-anchor="start"><tspan x="20.0" dy="0.0">time</tspan></text>
+<rect x="130" y="80" width="1180" height="150" rx="10" fill="none" stroke="#495057" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="142.0" y="104.2" font-size="17" fill="#495057" text-anchor="start"><tspan x="142.0" dy="0.0">wave -2: Subscriptions (pinned startingCSV, Manual approval)</tspan></text>
+<rect x="160" y="125" width="260" height="80" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="290.0" y="151.9" font-size="16" fill="#495057" text-anchor="middle"><tspan x="290.0" dy="0.0">Subscriptions</tspan></text>
+<text x="290.0" y="173.1" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="290.0" dy="0.0">agent-sandbox, RHOAI, RHCL +</tspan><tspan x="290.0" dy="16.2">MCP Gateway, RHBK, ZTWIM</tspan></text>
+<rect x="480" y="125" width="300" height="80" rx="10" fill="#fff9db" stroke="#5c5f66" stroke-width="2"/>
+<text x="630.0" y="151.6" font-size="15" fill="#1e1e1e" text-anchor="middle"><tspan x="630.0" dy="0.0">Sync hook Job: approve-installplans</tspan></text>
+<text x="630.0" y="172.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="630.0" dy="0.0">same wave on purpose: approves only</tspan><tspan x="630.0" dy="16.2">plans whose CSVs are all pinned</tspan></text>
+<path d="M420.0 165.0 L480.0 165.0" fill="none" stroke="#5c5f66" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="840" y="125" width="440" height="80" rx="10" fill="none" stroke="#1e1e1e" stroke-width="2"/>
+<text x="1060.0" y="159.8" font-size="15" fill="#1e1e1e" text-anchor="middle"><tspan x="1060.0" dy="0.0">OLM installs the operators, CRDs appear</tspan></text>
+<text x="1060.0" y="180.6" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1060.0" dy="0.0">an InstallPlan is not one CSV: RHCL&#x27;s carries five</tspan></text>
+<path d="M780.0 165.0 L840.0 165.0" fill="none" stroke="#5c5f66" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="130" y="260" width="1180" height="150" rx="10" fill="none" stroke="#2f9e44" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="142.0" y="284.1" font-size="17" fill="#2f9e44" text-anchor="start"><tspan x="142.0" dy="0.0">waves 1-5: the custom resources those operators own</tspan></text>
+<rect x="160" y="305" width="300" height="80" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="310.0" y="340.5" font-size="15" fill="#2f9e44" text-anchor="middle"><tspan x="310.0" dy="0.0">SpireServer, DataScienceCluster,</tspan><tspan x="310.0" dy="18.8">Kuadrant, MLflow, Keycloak</tspan></text>
+<rect x="520" y="305" width="360" height="80" rx="10" fill="#fff9db" stroke="#5c5f66" stroke-width="2"/>
+<text x="700.0" y="331.6" font-size="15" fill="#1e1e1e" text-anchor="middle"><tspan x="700.0" dy="0.0">annotation: SkipDryRunOnMissingResource</tspan></text>
+<text x="700.0" y="352.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="700.0" dy="0.0">without it the dry run of an unknown kind</tspan><tspan x="700.0" dy="16.2">refuses the WHOLE sync, Subscriptions included</tspan></text>
+<path d="M460.0 345.0 L520.0 345.0" fill="none" stroke="#5c5f66" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="940" y="305" width="340" height="80" rx="10" fill="#fff9db" stroke="#5c5f66" stroke-width="2"/>
+<text x="1110.0" y="331.6" font-size="15" fill="#1e1e1e" text-anchor="middle"><tspan x="1110.0" dy="0.0">fields the operator writes back</tspan></text>
+<text x="1110.0" y="352.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1110.0" dy="0.0">declare them (1h0m0s, connMaxLifetime: 0)</tspan><tspan x="1110.0" dy="16.2">or use ServerSideApply, or stay OutOfSync</tspan></text>
+<rect x="130" y="440" width="1180" height="100" rx="10" fill="none" stroke="#e8590c" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="142.0" y="464.1" font-size="17" fill="#e8590c" text-anchor="start"><tspan x="142.0" dy="0.0">later waves: the tenant - Gateway, routes, registrations, AuthPolicies</tspan></text>
+<rect x="160" y="480" width="1120" height="45" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="720.0" y="507.1" font-size="14" fill="#e8590c" text-anchor="middle"><tspan x="720.0" dy="0.0">the templated manifests, rendered once into your fork or wrapped in a small Helm chart (Argo CD runs no envsubst)</tspan></text>
+<rect x="130" y="570" width="1180" height="100" rx="10" fill="none" stroke="#9c36b5" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="142.0" y="594.1" font-size="17" fill="#9c36b5" text-anchor="start"><tspan x="142.0" dy="0.0">PostSync hooks: the steps that are actions, not objects</tspan></text>
+<rect x="160" y="610" width="520" height="45" rx="10" fill="#f3d9fa" stroke="#9c36b5" stroke-width="2"/>
+<text x="420.0" y="637.0" font-size="14" fill="#9c36b5" text-anchor="middle"><tspan x="420.0" dy="0.0">realm identity delta (admin API; a KeycloakRealmImport applies once)</tspan></text>
+<rect x="720" y="610" width="560" height="45" rx="10" fill="#f3d9fa" stroke="#9c36b5" stroke-width="2"/>
+<text x="1000.0" y="637.0" font-size="14" fill="#9c36b5" text-anchor="middle"><tspan x="1000.0" dy="0.0">gateway rollout (restart Envoy so the policy module loads at start-up)</tspan></text>
+</svg>

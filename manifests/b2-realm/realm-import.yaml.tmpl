@@ -1,0 +1,152 @@
+# The realm: who may do what, as Keycloak objects. Rendered and applied by
+# scripts/realm-apply.sh, which fills the four *_BLOCK variables from a tools
+# file (one "server<TAB>tool" per line, e.g. examples/hermes/tools.tsv) and the
+# two passwords from the environment. Never commit a rendered copy.
+#
+# A KeycloakRealmImport is applied ONCE (kc.sh import --override=false): later
+# edits to this file do not reach an existing realm. That is a feature here -
+# role changes made in the admin console survive - but it means the identity
+# section adds its objects through the admin REST API instead
+# (scripts/apply-realm-identity.sh).
+apiVersion: k8s.keycloak.org/v2alpha1
+kind: KeycloakRealmImport
+metadata:
+  name: ${REALM}
+  namespace: ${KC_NAMESPACE}
+spec:
+  keycloakCRName: ${KC_CR_NAME}
+  realm:
+    realm: ${REALM}
+    id: ${REALM}
+    enabled: true
+    displayName: "Agent Security - ${TENANT}"
+    sslRequired: external
+    registrationAllowed: false
+    loginWithEmailAllowed: true
+    duplicateEmailsAllowed: false
+    resetPasswordAllowed: false
+    editUsernameAllowed: false
+    bruteForceProtected: true
+    # 30 minutes. Everything downstream (the gateway's stored operator token in
+    # the identity section) is sized against this number.
+    accessTokenLifespan: 1800
+    ssoSessionMaxLifespan: 1800
+
+    roles:
+      realm:
+        - name: operator
+          description: Plant operator - normal shift duties
+      client:
+        # One client per MCP server, named <namespace>/<registration>, which is
+        # exactly the x-mcp-servername the broker stamps on each tool call. One
+        # role per tool, named tool:<name>. The gate's predicate is
+        #   ('tool:' + x-mcp-toolname) in resource_access[x-mcp-servername].roles
+${TOOL_ROLES_BLOCK}
+
+    groups:
+      - name: operators
+        subGroups: []
+    defaultGroups:
+      - operators
+
+    clients:
+      # The public client a human (or the agent on their behalf) gets a token
+      # from with the password grant.
+      - clientId: ${PUBLIC_CLIENT_ID}
+        name: MCP Gateway client
+        enabled: true
+        publicClient: true
+        directAccessGrantsEnabled: true
+        standardFlowEnabled: true
+        implicitFlowEnabled: false
+        redirectUris: ["http://localhost:*", "http://127.0.0.1:*", "https://localhost:*"]
+        webOrigins: ["*"]
+        protocol: openid-connect
+        attributes:
+          pkce.code.challenge.method: S256
+        defaultClientScopes: [openid, roles, groups]
+        protocolMappers:
+          # This realm declares clientScopes explicitly, which REPLACES
+          # Keycloak's built-ins: no `profile` scope, so no username in the
+          # token unless a mapper puts it there. Without this the token names
+          # eighteen permissions and no human.
+          - name: preferred-username
+            protocol: openid-connect
+            protocolMapper: oidc-usermodel-property-mapper
+            consentRequired: false
+            config:
+              user.attribute: username
+              claim.name: preferred_username
+              jsonType.label: String
+              access.token.claim: "true"
+              id.token.claim: "true"
+              introspection.token.claim: "true"
+              userinfo.token.claim: "true"
+${TOOL_CLIENTS_BLOCK}
+
+    clientScopes:
+      - name: groups
+        protocol: openid-connect
+        attributes: { include.in.token.scope: "true" }
+        protocolMappers:
+          - name: groups
+            protocol: openid-connect
+            protocolMapper: oidc-group-membership-mapper
+            consentRequired: false
+            config:
+              full.path: "false"
+              introspection.token.claim: "true"
+              userinfo.token.claim: "true"
+              id.token.claim: "true"
+              access.token.claim: "true"
+              claim.name: groups
+      - name: roles
+        protocol: openid-connect
+        attributes: { include.in.token.scope: "true" }
+        protocolMappers:
+          # resource_access.<client>.roles - the claim the gate reads.
+          - name: resource_access
+            protocol: openid-connect
+            protocolMapper: oidc-usermodel-client-role-mapper
+            consentRequired: false
+            config:
+              multivalued: "true"
+              userinfo.token.claim: "true"
+              id.token.claim: "true"
+              access.token.claim: "true"
+              claim.name: "resource_access.$${client_id}.roles"
+              jsonType.label: String
+
+    users:
+      # Realm admin: grants and revokes tool roles in the admin console at
+      # https://<keycloak>/admin/${REALM}/console
+      - username: admin
+        email: admin@${REALM}.local
+        firstName: Realm
+        lastName: Admin
+        enabled: true
+        emailVerified: true
+        credentials:
+          - { type: password, value: "${KC_REALM_ADMIN_PASSWORD}", temporary: false }
+        clientRoles:
+          realm-management: [realm-admin]
+      # The operator: the human the agent acts for. Holds every tool role to
+      # start with; the chapters revoke some.
+      - username: ${OPERATOR_USER}
+        email: ${OPERATOR_USER}@${REALM}.local
+        firstName: Plant
+        lastName: Operator
+        enabled: true
+        emailVerified: true
+        credentials:
+          - { type: password, value: "${OPERATOR_PASSWORD}", temporary: false }
+        realmRoles: [operator]
+        groups: [operators]
+        clientRoles:
+${OPERATOR_CLIENT_ROLES_BLOCK}
+
+    # The public client may carry each tool role in a token it issues. One key
+    # for the whole realm: a second clientScopeMappings would be a duplicate
+    # YAML key and silently dropped.
+    clientScopeMappings:
+${SCOPE_MAPPINGS_BLOCK}

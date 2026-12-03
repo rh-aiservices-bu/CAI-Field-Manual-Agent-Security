@@ -1,0 +1,68 @@
+operators
+  ok    CSV agent-sandbox-operator.v0.9.0 Succeeded
+  ok    CSV rhods-operator.3.5.0 Succeeded
+  ok    CSV rhcl-operator.v1.4.3 Succeeded
+  ok    CSV authorino-operator.v1.4.3 Succeeded
+  ok    CSV limitador-operator.v1.4.2 Succeeded
+  ok    CSV dns-operator.v1.4.2 Succeeded
+  ok    CSV mcp-gateway.v0.7.1 Succeeded
+platform
+  ok    DataScienceCluster/default-dsc Ready
+  ok    Kuadrant/kuadrant Ready
+  ok    MLflow/mlflow has a Deployment in redhat-ods-applications
+  ok    AdminNetworkPolicy agent-security-mcp-servers-gateway-only present
+openshell
+  ok    gateway pod agentsec-openshell-0 Ready
+  ok    openshell-cli Deployment Ready
+  ok    provider model in the gateway
+sandbox
+  ok    sandbox pod default--hermes Ready
+  ok    policy of hermes has the model_endpoint rule
+tools
+  ok    Gateway mcp-gateway Programmed
+  ok    MCPGatewayExtension mcp-gateway Ready
+  ok    registration control-mcp Ready with 7 tools
+  ok    registration maintenance-mcp Ready with 5 tools
+  ok    registration telemetry-mcp Ready with 6 tools
+  ok    ANP blocks the direct path to control-mcp:8080 from the CLI pod (HTTP 000)
+  ok    gateway answers an unauthenticated initialize with 401 (got 401; AuthPolicy present)
+tracing
+  ok    mlflow-relay Deployment Ready
+  ok    ServiceAccount agent-tracing with its Role
+  ok    experiment agentsec exists in MLflow (in-cluster lookup)
+console
+  ok    agent-relay Deployment Ready
+  ok    console route https://water-plant-ui-agentsec-agentops.apps.ocp.ttb76.sandbox3447.opentlc.com answers 200
+realm
+  ok    realm agentsec discovery document
+  ok    operator token carries resource_access (tool roles)
+gate
+  ok    AuthPolicy mcp-auth-policy Accepted and Enforced
+  ok    AuthPolicy mcp-authz-policy Accepted and Enforced
+  ok    gateway answers an unauthenticated initialize with 401 (got 401)
+  ok    broker advertises the realm (.well-known/oauth-protected-resource)
+spire
+  ok    zerotrustworkloadidentitymanager/cluster present and Ready
+  ok    spireserver/cluster present and Ready
+  ok    spireagent/cluster present and Ready
+  ok    spiffecsidriver/cluster present and Ready
+  ok    spireoidcdiscoveryprovider/cluster present and Ready
+  ok    SPIRE OIDC discovery at https://spire-oidc.apps.ocp.ttb76.sandbox3447.opentlc.com
+  ok    SPIRE bundle has keys
+identity
+  ok    gateway pod mounts csi.spiffe.io
+  ok    sandbox pod mounts csi.spiffe.io
+  ok    provider mcp in the gateway
+  ok    realm has client delegation-broker
+  ok    realm has the agent client spiffe://agentops.lab/ns/agentsec-agentops/sa/agentsec-openshell-sandbox
+  ok    operator-token-restamp Deployment Ready
+  ok    operator-token-restamp last log line says re-stamped
+intersection
+  ok    mcp-authz-policy requires azp == spiffe://agentops.lab/ns/agentsec-agentops/sa/agentsec-openshell-sandbox
+  ok    role-watch Deployment Ready
+provenance
+  ok    mcp-provenance-collector Ready 2/2
+  ok    EnvoyFilter mcp-provenance-accesslog present
+  ok    mcp-authz-policy writes x-agent-actor on success
+
+53 ok, 0 failed

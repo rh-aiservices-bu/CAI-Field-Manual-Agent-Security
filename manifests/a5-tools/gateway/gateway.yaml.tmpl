@@ -1,0 +1,36 @@
+# The one door to the tools. Two listeners on one port:
+#   mcp   what the agent dials (no hostname); the broker sits behind it
+#   mcps  internal, <server>.mcp.local; the broker hair-pins each tool call back
+#         through it so per-server policy can be attached to a route
+#
+# networking.istio.io/service-type: ClusterIP - OpenShift's gateway controller
+# otherwise creates a LoadBalancer Service that never gets an address on a
+# cluster with no LB provider, and the Gateway sits Programmed=False forever.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: ${GATEWAY_NAME}
+  namespace: ${NS}
+  annotations:
+    networking.istio.io/service-type: ClusterIP
+spec:
+  gatewayClassName: ${GATEWAY_CLASS}
+  infrastructure:
+    parametersRef:
+      group: ""
+      kind: ConfigMap
+      name: ${GATEWAY_NAME}-parameters
+  listeners:
+    - name: mcp
+      protocol: HTTP
+      port: 8080
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: mcps
+      protocol: HTTP
+      port: 8080
+      hostname: "*.mcp.local"
+      allowedRoutes:
+        namespaces:
+          from: Same

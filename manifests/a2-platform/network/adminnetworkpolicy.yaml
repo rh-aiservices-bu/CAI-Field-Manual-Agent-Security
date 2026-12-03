@@ -1,0 +1,67 @@
+# Makes the MCP Gateway an actual boundary.
+#
+# The MCP lifecycle operator puts a NetworkPolicy on every MCPServer that allows
+# ingress on the server port with no `from` selector. NetworkPolicies are
+# additive, so nothing in the tenant namespace can take that allowance away, and
+# the operator recreates its policy if you delete it. Without this rule a pod
+# with no token reaches an MCP server directly with HTTP 200, around every
+# gateway policy (verified live; see the Platform chapter's Issue block).
+#
+# An AdminNetworkPolicy is evaluated before NetworkPolicies, so a Deny here wins.
+# Two sources are allowed: the Gateway's Envoy pods (tools/call traffic) and the
+# MCP Gateway broker (it connects to upstream servers directly for discovery and
+# health pings). Kubelet readiness probes come from the node, not a namespace
+# peer, so they are unaffected.
+#
+# Scope: namespaces labelled agent-security/tenant=true. Label yours when you
+# create it (manifests/a3-openshell/namespace.yaml.tmpl does). ANP priorities are
+# cluster-unique and two policies at one priority are undefined behaviour, so
+# check `oc get adminnetworkpolicy` before applying.
+apiVersion: policy.networking.k8s.io/v1alpha1
+kind: AdminNetworkPolicy
+metadata:
+  name: agent-security-mcp-servers-gateway-only
+spec:
+  priority: 55
+  subject:
+    pods:
+      namespaceSelector:
+        matchLabels:
+          agent-security/tenant: "true"
+      podSelector:
+        matchLabels:
+          app: mcp-server
+  ingress:
+    # First match wins.
+    - name: allow-gateway-envoy
+      action: Allow
+      from:
+        - pods:
+            namespaceSelector:
+              matchLabels:
+                agent-security/tenant: "true"
+            podSelector:
+              matchLabels:
+                gateway.networking.k8s.io/gateway-name: mcp-gateway
+      ports:
+        - portNumber: { protocol: TCP, port: 8080 }
+    - name: allow-gateway-broker
+      action: Allow
+      from:
+        - pods:
+            namespaceSelector:
+              matchLabels:
+                agent-security/tenant: "true"
+            podSelector:
+              matchLabels:
+                app.kubernetes.io/managed-by: mcp-gateway-controller
+      ports:
+        - portNumber: { protocol: TCP, port: 8080 }
+    - name: deny-everyone-else
+      action: Deny
+      from:
+        # Every namespace, including the tenant's own: the agent pod, a debug
+        # pod, anything that is not the gateway.
+        - namespaces: {}
+      ports:
+        - portNumber: { protocol: TCP, port: 8080 }

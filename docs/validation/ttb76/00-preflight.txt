@@ -1,0 +1,22 @@
+tools
+  ok    oc
+  ok    helm
+  ok    jq
+  ok    python3
+  ok    envsubst
+  ok    curl
+  ok    openshell openshell 0.0.88
+cluster
+  ok    logged in as admin to https://api.ocp.ttb76.sandbox3447.opentlc.com:6443
+  ok    cluster-admin-ish (can create namespaces)
+  info  OpenShift 4.22.22
+  ok    apps domain apps.ocp.ttb76.sandbox3447.opentlc.com
+  ok    redhat-operators catalog reachable
+  ok    default StorageClass gp3-csi
+inputs
+  ok    MODEL_BASE_URL https://maas-rhdp.apps.maas.redhatworkshops.io/v1
+  ok    MODEL_NAME qwen3-235b-a22b
+  ok    MODEL_API_KEY set (not shown)
+  ok    AGENT_IMAGE quay.io/rlundber/waterplant-hermes:test3
+
+16 ok, 0 missing

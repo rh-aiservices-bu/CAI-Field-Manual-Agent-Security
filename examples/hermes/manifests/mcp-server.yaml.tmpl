@@ -1,0 +1,51 @@
+# One MCP server, run by RHOAI's MCP lifecycle operator: from this the operator
+# reconciles a Deployment, a Service and a NetworkPolicy. Rendered once per
+# server by examples/hermes/register-tools.sh.
+#
+# The operator's NetworkPolicy allows ingress on the port from ANYWHERE; the
+# AdminNetworkPolicy from manifests/a2-platform/network is what closes that to
+# the gateway. The CRD has no auth surface at all - authorization is the
+# gateway's job.
+apiVersion: mcp.x-k8s.io/v1alpha1
+kind: MCPServer
+metadata:
+  # The name becomes the Service name and the registration name.
+  name: ${MCP_SERVER_NAME}
+  namespace: ${NS}
+  labels:
+    app.kubernetes.io/name: ${MCP_SERVER_NAME}
+    app.kubernetes.io/component: mcp-server
+spec:
+  source:
+    type: ContainerImage
+    containerImage:
+      ref: ${MCP_IMAGE_REGISTRY}/${MCP_SERVER_IMAGE}:${MCP_IMAGE_TAG}
+  mcp:
+    stateless: true
+  config:
+    port: 8080
+    path: /mcp
+    env:
+      - { name: PLANT_API_URL, value: "http://plant-api.${NS}.svc:8080" }
+      - { name: MCP_PORT, value: "8080" }
+      # The SDK's DNS-rebinding protection rejects any Host not on its list;
+      # in-cluster the Host is a Service name or whatever the gateway forwards.
+      - { name: MCP_ALLOWED_HOSTS, value: "*" }
+  runtime:
+    replicas: 1
+    health:
+      readinessProbe:
+        tcpSocket: { port: 8080 }
+        initialDelaySeconds: 3
+        periodSeconds: 5
+    security:
+      podSecurityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities: { drop: [ALL] }
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits:   { cpu: 300m, memory: 256Mi }

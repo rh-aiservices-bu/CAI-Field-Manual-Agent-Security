@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -10 1400 450" width="1400" height="450" font-family="'Red Hat Text','Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="-10" width="1400" height="450" fill="#ffffff"/>
+<text x="40.0" y="32.8" font-size="24" fill="#1e1e1e" text-anchor="start"><tspan x="40.0" dy="0.0">The verified actor: written once where the token was checked, carried to MLflow</tspan></text>
+<rect x="40" y="120" width="270" height="120" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="175.0" y="159.2" font-size="17" fill="#e8590c" text-anchor="middle"><tspan x="175.0" dy="0.0">Authorino (AuthPolicy)</tspan></text>
+<text x="175.0" y="180.6" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="175.0" dy="0.0">allows the tools/call and adds</tspan><tspan x="175.0" dy="16.2">x-agent-actor:</tspan><tspan x="175.0" dy="16.2">{subject: operator, agent: spiffe://...}</tspan></text>
+<path d="M310.0 180.0 L400.0 180.0" fill="none" stroke="#e8590c" stroke-width="2" marker-end="url(#ah)"/>
+<text x="318.0" y="153.4" font-size="12" fill="#e8590c" text-anchor="start"><tspan x="318.0" dy="0.0">x-agent-actor</tspan><tspan x="318.0" dy="15.0">header</tspan></text>
+<rect x="400" y="120" width="270" height="120" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="535.0" y="159.2" font-size="17" fill="#e8590c" text-anchor="middle"><tspan x="535.0" dy="0.0">Envoy (the gateway)</tspan></text>
+<text x="535.0" y="180.6" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="535.0" dy="0.0">AGENT-ACTOR access-log line</tspan><tspan x="535.0" dy="16.2">+ one OTLP span tagged</tspan><tspan x="535.0" dy="16.2">provenance.actor/tool/server</tspan></text>
+<rect x="400" y="320" width="270" height="80" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="535.0" y="346.9" font-size="16" fill="#495057" text-anchor="middle"><tspan x="535.0" dy="0.0">Pod stdout</tspan></text>
+<text x="535.0" y="368.1" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="535.0" dy="0.0">the durable record</tspan><tspan x="535.0" dy="16.2">(x-request-id = per-call key)</tspan></text>
+<path d="M535.0 240.0 L535.0 320.0" fill="none" stroke="#495057" stroke-width="2" marker-end="url(#ah)"/>
+<text x="545.0" y="281.4" font-size="12" fill="#495057" text-anchor="start"><tspan x="545.0" dy="0.0">log line</tspan></text>
+<rect x="740" y="120" width="270" height="120" rx="10" fill="#c5f6fa" stroke="#0b7285" stroke-width="2"/>
+<text x="875.0" y="159.2" font-size="17" fill="#0b7285" text-anchor="middle"><tspan x="875.0" dy="0.0">Collector</tspan></text>
+<text x="875.0" y="180.6" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="875.0" dy="0.0">keeps only tools/call spans</tspan><tspan x="875.0" dy="16.2">that carry an actor; promotes</tspan><tspan x="875.0" dy="16.2">the tags to resource attributes</tspan></text>
+<path d="M670.0 180.0 L740.0 180.0" fill="none" stroke="#0b7285" stroke-width="2" marker-end="url(#ah)"/>
+<text x="672.0" y="161.4" font-size="12" fill="#0b7285" text-anchor="start"><tspan x="672.0" dy="0.0">OTLP span</tspan></text>
+<rect x="740" y="320" width="270" height="100" rx="10" fill="#c5f6fa" stroke="#0b7285" stroke-width="2"/>
+<text x="875.0" y="357.3" font-size="17" fill="#0b7285" text-anchor="middle"><tspan x="875.0" dy="0.0">Stitcher (same pod)</tspan></text>
+<text x="875.0" y="378.7" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="875.0" dy="0.0">finds the agent&#x27;s trace by time,</tspan><tspan x="875.0" dy="16.2">files the span under its tool span</tspan></text>
+<path d="M875.0 240.0 L875.0 320.0" fill="none" stroke="#0b7285" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1100" y="120" width="300" height="300" rx="10" fill="#c5f6fa" stroke="#0b7285" stroke-width="2"/>
+<text x="1250.0" y="208.8" font-size="18" fill="#0b7285" text-anchor="middle"><tspan x="1250.0" dy="0.0">MLflow</tspan></text>
+<text x="1250.0" y="230.6" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1250.0" dy="0.0">one trace per turn:</tspan><tspan x="1250.0" dy="16.2"> </tspan><tspan x="1250.0" dy="16.2">llm.&lt;model&gt;</tspan><tspan x="1250.0" dy="16.2">  tool.mcp_gateway_telemetry_get_pump_status</tspan><tspan x="1250.0" dy="16.2">    gateway verified: get_pump_status</tspan><tspan x="1250.0" dy="16.2">      provenance.actor = operator + sandbox</tspan><tspan x="1250.0" dy="16.2"> </tspan><tspan x="1250.0" dy="16.2">tag provenance.actor on the trace</tspan></text>
+<path d="M1010.0 370.0 L1100.0 330.0" fill="none" stroke="#0b7285" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1040.0" y="379.4" font-size="12" fill="#0b7285" text-anchor="start"><tspan x="1040.0" dy="0.0">span</tspan></text>
+<rect x="40" y="320" width="270" height="80" rx="10" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<text x="175.0" y="355.1" font-size="16" fill="#5f3dc4" text-anchor="middle"><tspan x="175.0" dy="0.0">Agent (hermes_otel)</tspan></text>
+<text x="175.0" y="376.2" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="175.0" dy="0.0">its own spans, via the relay</tspan></text>
+<path d="M310.0 360.0 L1100.0 200.0" fill="none" stroke="#5f3dc4" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#ah)"/>
+<text x="560.0" y="261.4" font-size="12" fill="#5f3dc4" text-anchor="start"><tspan x="560.0" dy="0.0">the agent&#x27;s trace (tracing chapter)</tspan></text>
+</svg>

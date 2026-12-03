@@ -1,0 +1,125 @@
+# The agent relay: lets something that speaks plain HTTP (a UI, curl) reach the
+# agent's API inside the sandbox.
+#
+# `openshell service expose <sandbox> <port> <name>` publishes a sandbox port
+# through the OpenShell gateway, over the gateway's mTLS, routed by Host header
+# (verified: gateway Service DNS name plus Host: <relay host> -> 200; without the
+# header -> 404). A UI should not hold the gateway's client certificate, so
+# this nginx holds it instead and the UI keeps talking plain HTTP to
+# agent-relay:8787. Rendered by scripts/relay-set-host.sh once the service has
+# been exposed and its host is known.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-relay
+  namespace: ${NS}
+data:
+  nginx.conf: |
+    daemon off;
+    worker_processes 1;
+    pid /tmp/nginx.pid;
+    error_log /dev/stderr warn;
+    events { worker_connections 256; }
+    http {
+      access_log /dev/stdout;
+      client_body_temp_path /tmp/nginx-client-body;
+      proxy_temp_path /tmp/nginx-proxy;
+      fastcgi_temp_path /tmp/nginx-fastcgi;
+      uwsgi_temp_path /tmp/nginx-uwsgi;
+      scgi_temp_path /tmp/nginx-scgi;
+      server {
+        listen 8787;
+        location = /healthz { default_type text/plain; return 200 "ok\n"; }
+        location / {
+          proxy_pass https://${OPENSHELL_GATEWAY_HOST}:8080;
+          proxy_http_version 1.1;
+          proxy_set_header Host ${RELAY_HOST};
+          proxy_set_header Connection "";
+          proxy_ssl_certificate /mtls/tls.crt;
+          proxy_ssl_certificate_key /mtls/tls.key;
+          proxy_ssl_trusted_certificate /mtls/ca.crt;
+          proxy_ssl_verify on;
+          proxy_ssl_verify_depth 2;
+          proxy_ssl_name ${OPENSHELL_GATEWAY_HOST};
+          proxy_ssl_server_name on;
+          # Streamed replies: no buffering either way, and room for a long turn.
+          proxy_buffering off;
+          proxy_request_buffering off;
+          proxy_read_timeout 600s;
+          proxy_send_timeout 600s;
+          client_max_body_size 10m;
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-relay
+  namespace: ${NS}
+  labels:
+    app.kubernetes.io/name: agent-relay
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: agent-relay
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: agent-relay
+      annotations:
+        # Changes when relay-set-host.sh renders a new host, so the pod rolls.
+        agent-security/relay-host: "${RELAY_HOST}"
+    spec:
+      containers:
+        - name: nginx
+          image: registry.redhat.io/rhel9/nginx-124:latest
+          command: ["nginx", "-c", "/etc/agent-relay/nginx.conf"]
+          ports:
+            - { name: http, containerPort: 8787 }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits:   { cpu: 200m, memory: 128Mi }
+          volumeMounts:
+            - { name: conf, mountPath: /etc/agent-relay, readOnly: true }
+            - { name: mtls, mountPath: /mtls, readOnly: true }
+      volumes:
+        - { name: conf, configMap: { name: agent-relay } }
+        - { name: mtls, secret: { secretName: openshell-client-tls } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-relay
+  namespace: ${NS}
+spec:
+  selector:
+    app.kubernetes.io/name: agent-relay
+  ports:
+    - { name: http, port: 8787, targetPort: http }
+---
+# The gateway's ingress policy (manifests/a3-openshell) admits the CLI pod and
+# sandboxes; NetworkPolicies are additive, so this adds the relay.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: openshell-gateway-ingress-from-relay
+  namespace: ${NS}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: openshell
+      app.kubernetes.io/instance: ${OPENSHELL_RELEASE}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: agent-relay

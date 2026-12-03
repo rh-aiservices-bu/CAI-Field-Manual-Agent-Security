@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -10 1340 520" width="1340" height="520" font-family="'Red Hat Text','Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="-10" width="1340" height="520" fill="#ffffff"/>
+<text x="40.0" y="32.8" font-size="24" fill="#1e1e1e" text-anchor="start"><tspan x="40.0" dy="0.0">The exchange today, and with per-tool minting: one field changes</tspan></text>
+<rect x="40" y="70" width="1300" height="190" rx="10" fill="none" stroke="#495057" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="52.0" y="94.2" font-size="17" fill="#495057" text-anchor="start"><tspan x="52.0" dy="0.0">Today (validated): selection by host, port and path</tspan></text>
+<rect x="70" y="120" width="230" height="90" rx="10" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<text x="185.0" y="151.9" font-size="16" fill="#5f3dc4" text-anchor="middle"><tspan x="185.0" dy="0.0">Agent</tspan></text>
+<text x="185.0" y="173.1" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="185.0" dy="0.0">tools/call get_pump_status</tspan><tspan x="185.0" dy="16.2">to /mcp (tool in the body)</tspan></text>
+<path d="M300.0 165.0 L360.0 165.0" fill="none" stroke="#5f3dc4" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="360" y="120" width="280" height="90" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="500.0" y="151.6" font-size="15" fill="#2f9e44" text-anchor="middle"><tspan x="500.0" dy="0.0">Supervisor picks a credential</tspan></text>
+<text x="500.0" y="172.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="500.0" dy="0.0">key: host, port, /mcp</tspan><tspan x="500.0" dy="16.2">same key for every tool</tspan></text>
+<path d="M640.0 165.0 L700.0 165.0" fill="none" stroke="#2f9e44" stroke-width="2" marker-end="url(#ah)"/>
+<text x="612.0" y="113.4" font-size="12" fill="#2f9e44" text-anchor="start"><tspan x="612.0" dy="0.0">token exchange</tspan></text>
+<rect x="700" y="120" width="260" height="90" rx="10" fill="#f3d9fa" stroke="#9c36b5" stroke-width="2"/>
+<text x="830.0" y="151.6" font-size="15" fill="#9c36b5" text-anchor="middle"><tspan x="830.0" dy="0.0">Keycloak mints</tspan></text>
+<text x="830.0" y="172.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="830.0" dy="0.0">scopes: the agent client&#x27;s</tspan><tspan x="830.0" dy="16.2">default tool-* set</tspan></text>
+<path d="M960.0 165.0 L1020.0 165.0" fill="none" stroke="#9c36b5" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1020" y="120" width="300" height="90" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="1170.0" y="151.6" font-size="15" fill="#e8590c" text-anchor="middle"><tspan x="1170.0" dy="0.0">Token the gateway sees</tspan></text>
+<text x="1170.0" y="172.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1170.0" dy="0.0">roles: operator&#x27;s roles INTERSECTED</tspan><tspan x="1170.0" dy="16.2">with the agent&#x27;s set (18 today)</tspan></text>
+<text x="70.0" y="232.3" font-size="13" fill="#5c5f66" text-anchor="start"><tspan x="70.0" dy="0.0">Every tool call carries every role the agent may be delegated. One token per 300 s cache window.</tspan></text>
+<rect x="40" y="300" width="1300" height="190" rx="10" fill="none" stroke="#c92a2a" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="52.0" y="324.1" font-size="17" fill="#c92a2a" text-anchor="start"><tspan x="52.0" dy="0.0">With the patch (EXPERIMENTAL, supervisor half unproven): selection by tool</tspan></text>
+<rect x="70" y="350" width="230" height="90" rx="10" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<text x="185.0" y="381.9" font-size="16" fill="#5f3dc4" text-anchor="middle"><tspan x="185.0" dy="0.0">Agent</tspan></text>
+<text x="185.0" y="403.1" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="185.0" dy="0.0">tools/call get_pump_status</tspan><tspan x="185.0" dy="16.2">to /mcp (tool in the body)</tspan></text>
+<path d="M300.0 395.0 L360.0 395.0" fill="none" stroke="#5f3dc4" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="360" y="350" width="280" height="90" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="500.0" y="381.6" font-size="15" fill="#2f9e44" text-anchor="middle"><tspan x="500.0" dy="0.0">Supervisor picks a credential</tspan></text>
+<text x="500.0" y="402.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="500.0" dy="0.0">key: host, port, /mcp,</tspan><tspan x="500.0" dy="16.2">mcp=tools/call/get_pump_status</tspan></text>
+<path d="M640.0 395.0 L700.0 395.0" fill="none" stroke="#2f9e44" stroke-width="2" marker-end="url(#ah)"/>
+<text x="612.0" y="343.4" font-size="12" fill="#2f9e44" text-anchor="start"><tspan x="612.0" dy="0.0">token exchange</tspan></text>
+<rect x="700" y="350" width="260" height="90" rx="10" fill="#f3d9fa" stroke="#9c36b5" stroke-width="2"/>
+<text x="830.0" y="381.6" font-size="15" fill="#9c36b5" text-anchor="middle"><tspan x="830.0" dy="0.0">Keycloak mints</tspan></text>
+<text x="830.0" y="402.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="830.0" dy="0.0">scopes: tool-get_pump_status</tspan><tspan x="830.0" dy="16.2">(one optional scope requested)</tspan></text>
+<path d="M960.0 395.0 L1020.0 395.0" fill="none" stroke="#9c36b5" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1020" y="350" width="300" height="90" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="1170.0" y="389.8" font-size="15" fill="#e8590c" text-anchor="middle"><tspan x="1170.0" dy="0.0">Token the gateway sees</tspan></text>
+<text x="1170.0" y="410.6" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1170.0" dy="0.0">roles: tool:get_pump_status only</tspan></text>
+<text x="70.0" y="462.4" font-size="13" fill="#5c5f66" text-anchor="start"><tspan x="70.0" dy="0.0">Needs protocol: mcp on the endpoint (rest never parses the body), patched gateway + supervisor + CLI together, sandbox recreated.</tspan></text>
+</svg>

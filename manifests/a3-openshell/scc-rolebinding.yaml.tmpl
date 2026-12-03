@@ -1,0 +1,19 @@
+# What the chart leaves out on OpenShift: sandbox pods run as root with
+# SYS_ADMIN, NET_ADMIN and SYS_PTRACE so the supervisor can set up Landlock and
+# the sandbox's own network namespace. That needs the privileged SCC, granted
+# here to the sandbox ServiceAccount only, in this namespace only. The gateway
+# itself runs under restricted-v2.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ${OPENSHELL_RELEASE}-sandbox-privileged-scc
+  namespace: ${NS}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:openshift:scc:privileged
+subjects:
+  - kind: ServiceAccount
+    # The chart names the sandbox ServiceAccount <release>-sandbox.
+    name: ${OPENSHELL_RELEASE}-sandbox
+    namespace: ${NS}

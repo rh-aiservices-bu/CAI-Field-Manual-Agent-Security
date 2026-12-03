@@ -1,0 +1,52 @@
+# OpenShell provider profile for the MCP Gateway credential, minted by token
+# exchange with attested identities.
+#
+# The design in one object: the gateway holds the operator's token (broker-only;
+# the sandbox never sees it). On a request to the MCP Gateway the gateway
+# exchanges it, signing with ITS JWT-SVID, for an intermediate token addressed
+# to the sandbox; the sandbox's supervisor exchanges that, signing with the
+# SANDBOX's JWT-SVID, for the final token (sub = operator, azp = the sandbox's
+# SPIFFE ID). The sandbox is handed an opaque placeholder in MCP_GATEWAY_TOKEN
+# and the final token is substituted at egress, for this host only.
+id: mcp-token-exchange
+display_name: MCP Gateway (token exchange)
+description: Operator-delegated MCP Gateway token, minted with attested SVIDs
+category: other
+credentials:
+  # The human's authorisation. Broker-only, so it cannot declare refresh
+  # metadata: the re-stamp Deployment (manifests/c2-identity) renews it.
+  - name: operator_token
+    description: The operator's access token, exchanged by the gateway
+    required: true
+  # What the sandbox actually gets, as a placeholder resolved at egress. Never
+  # stored: minted per request by the grant below.
+  - name: gateway_token
+    description: Final MCP Gateway token (sub = operator, azp = the sandbox SVID)
+    required: true
+    auth_style: bearer
+    header_name: authorization
+    env_vars:
+      - MCP_GATEWAY_TOKEN
+    token_grant:
+      grant_type: token_exchange
+      token_endpoint: "${TOKEN_ENDPOINT}"
+      jwt_svid_audience: "${REALM_ISSUER}"
+      client_assertion_type: urn:ietf:params:oauth:client-assertion-type:jwt-spiffe
+      subject_token:
+        source: provider_credential
+        credential: operator_token
+        subject_token_type: urn:ietf:params:oauth:token-type:access_token
+      # The exchanged token is cached this long. It is also the revocation lag
+      # unless the subject token is re-stamped (which drops the cache).
+      cache_ttl_seconds: 300
+endpoints:
+  # The MCP GATEWAY's host, not OpenShell's. protocol: rest makes the endpoint
+  # L7-inspectable, which a credentialed endpoint must be (the proxy has to
+  # read the request to rewrite the header); `access` is required once a
+  # protocol is declared.
+  - host: "${MCP_GATEWAY_HOST}"
+    port: 8080
+    path: /mcp
+    protocol: rest
+    access: full
+    enforcement: enforce

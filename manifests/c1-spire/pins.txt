@@ -1,0 +1,2 @@
+# CSVs scripts/approve-installplans.sh may approve for this directory.
+zero-trust-workload-identity-manager.v1.1.3

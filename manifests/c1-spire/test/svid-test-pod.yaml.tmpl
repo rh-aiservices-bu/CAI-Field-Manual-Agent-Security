@@ -1,0 +1,47 @@
+# A throwaway pod that fetches its own SVIDs and prints them. It needs nothing
+# but the csi.spiffe.io volume: identity is a property of WHERE it runs
+# (namespace + ServiceAccount), not of anything it was given.
+#
+#   scripts/render.sh manifests/c1-spire/test/svid-test-pod.yaml.tmpl | oc apply -f -
+#   oc logs -n ${NS} svid-test -c jwt      # the JWT-SVID
+#   oc logs -n ${NS} svid-test -c x509     # the X.509-SVID
+#   oc delete pod svid-test -n ${NS}
+#
+# Expected SPIFFE ID: spiffe://${TRUST_DOMAIN}/ns/${NS}/sa/default
+# The upstream spire-agent image is distroless (no shell), hence two containers
+# that each run the binary directly, after a short wait for the entry to land.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: svid-test
+  namespace: ${NS}
+spec:
+  restartPolicy: Never
+  # The registration entry for a new pod reaches the node's agent a few seconds
+  # after the pod appears; fetching before that answers "no identity issued".
+  initContainers:
+    - name: wait
+      image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+      command: ["sleep", "20"]
+  containers:
+    - name: jwt
+      image: ghcr.io/spiffe/spire-agent:1.12.4
+      command: ["/opt/spire/bin/spire-agent", "api", "fetch", "jwt", "-audience", "${TEST_AUDIENCE}", "-socketPath", "/spiffe-workload-api/spire-agent.sock"]
+      volumeMounts:
+        - { name: spiffe-workload-api, mountPath: /spiffe-workload-api, readOnly: true }
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities: { drop: [ALL] }
+    - name: x509
+      image: ghcr.io/spiffe/spire-agent:1.12.4
+      command: ["/opt/spire/bin/spire-agent", "api", "fetch", "x509", "-socketPath", "/spiffe-workload-api/spire-agent.sock"]
+      volumeMounts:
+        - { name: spiffe-workload-api, mountPath: /spiffe-workload-api, readOnly: true }
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities: { drop: [ALL] }
+  volumes:
+    - name: spiffe-workload-api
+      csi:
+        driver: csi.spiffe.io
+        readOnly: true

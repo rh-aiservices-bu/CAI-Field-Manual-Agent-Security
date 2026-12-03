@@ -1,0 +1,26 @@
+# Sizing for the Gateway's Envoy. The class default is an HPA of 2-10 replicas
+# at a 2 CPU limit each; one replica is plenty for one agent. The startup probe
+# is widened because, once an AuthPolicy exists, Envoy compiles Kuadrant's
+# ~5 MB policy module before it reports ready (about 28 s at 500m), and
+# Istio's default 30 s window killed it mid-start, over and over.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ${GATEWAY_NAME}-parameters
+  namespace: ${NS}
+data:
+  deployment: |
+    spec:
+      template:
+        spec:
+          containers:
+            - name: istio-proxy
+              resources:
+                requests: { cpu: 50m, memory: 128Mi }
+                limits:   { cpu: "1", memory: 512Mi }
+              startupProbe:
+                failureThreshold: 180
+  horizontalPodAutoscaler: |
+    spec:
+      minReplicas: 1
+      maxReplicas: 1

@@ -1,0 +1,17 @@
+apiVersion: operator.openshift.io/v1alpha1
+kind: SpireOIDCDiscoveryProvider
+metadata:
+  name: cluster
+spec:
+  # Serves /.well-known/openid-configuration and /keys for the trust domain -
+  # what lets Keycloak (which knows nothing about SPIFFE) verify a JWT-SVID.
+  # The operator uses this host VERBATIM as the Route host, and DNS labels cap
+  # at 63 characters; the operator's own default name is 73 characters long
+  # and the Route is silently rejected (ManagedRouteCreationFailed). Hence a
+  # short, explicit name.
+  jwtIssuer: "https://${SPIRE_OIDC_HOST}"
+  csiDriverName: csi.spiffe.io
+  managedRoute: "true"
+  replicaCount: 1
+  logLevel: info
+  logFormat: text

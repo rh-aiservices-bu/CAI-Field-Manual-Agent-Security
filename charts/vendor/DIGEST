@@ -1,0 +1,7 @@
+# The OpenShell Helm chart as tested by this manual, vendored so the manual survives
+# upstream retagging. The default install path still pulls from the OCI registry:
+#   oci://ghcr.io/nvidia/openshell/helm-chart --version 0.0.116
+# This is the OCI MANIFEST digest (not the tgz hash). Verify with:
+#   curl -sD- -H "Authorization: Bearer <tok>" \
+#     https://ghcr.io/v2/nvidia/openshell/helm-chart/manifests/0.0.116 | grep -i docker-content-digest
+sha256:df55cd1538bdfb7836834c30dfcf8373b85ffea83bbfd70d50dbe69407a0d2b3

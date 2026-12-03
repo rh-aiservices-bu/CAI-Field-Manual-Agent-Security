@@ -1,0 +1,28 @@
+# The gate, half one: the public listener requires a token from the realm.
+# Anything without a valid JWT from this issuer gets 401 before it reaches the
+# broker. /.well-known is left open so an MCP client can discover the
+# authorization server.
+apiVersion: kuadrant.io/v1
+kind: AuthPolicy
+metadata:
+  name: mcp-auth-policy
+  namespace: ${NS}
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: ${GATEWAY_NAME}
+    sectionName: mcp
+  defaults:
+    when:
+      - predicate: "!request.path.contains('/.well-known')"
+    rules:
+      authentication:
+        realm:
+          jwt:
+            issuerUrl: ${REALM_ISSUER}
+      response:
+        unauthenticated:
+          code: 401
+          body:
+            value: '{"error":"Unauthorized","message":"Authentication required."}'

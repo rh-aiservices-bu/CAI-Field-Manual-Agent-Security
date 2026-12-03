@@ -1,0 +1,2 @@
+# CSVs scripts/approve-installplans.sh may approve for this directory.
+rhbk-operator.v26.4.18-opr.2

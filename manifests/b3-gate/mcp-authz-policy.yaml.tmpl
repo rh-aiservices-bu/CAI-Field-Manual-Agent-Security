@@ -1,0 +1,49 @@
+# The gate, half two: on the internal listener, where the broker has stamped
+# x-mcp-servername and x-mcp-toolname, a tools/call must carry the role
+# tool:<toolname> under the client named like the server. Protocol traffic
+# (initialize, tools/list, pings) carries no tool name and passes anonymously:
+# the public listener already authenticated the caller.
+#
+# This version asks ONE question: does the user hold the role? The identity
+# section's copy (manifests/c3-intersection) adds the second: is the caller the
+# agent? Patterns inside one patternMatching block are AND-ed.
+apiVersion: kuadrant.io/v1
+kind: AuthPolicy
+metadata:
+  name: mcp-authz-policy
+  namespace: ${NS}
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: ${GATEWAY_NAME}
+    sectionName: mcps
+  rules:
+    authentication:
+      anonymous:
+        anonymous: {}
+        when:
+          - predicate: '!request.headers.exists(h, h == "x-mcp-toolname")'
+      realm:
+        jwt:
+          issuerUrl: ${REALM_ISSUER}
+        when:
+          - predicate: 'request.headers.exists(h, h == "x-mcp-toolname")'
+    authorization:
+      tool-access-check:
+        when:
+          - predicate: "request.headers.exists(h, h == 'x-mcp-toolname')"
+          - predicate: "request.headers['x-mcp-method'] == 'tools/call'"
+        patternMatching:
+          patterns:
+            - predicate: |
+                ('tool:' + request.headers['x-mcp-toolname']) in (has(auth.identity.resource_access) && auth.identity.resource_access.exists(p, p == request.headers['x-mcp-servername']) ? auth.identity.resource_access[request.headers['x-mcp-servername']].roles : [])
+    response:
+      unauthorized:
+        # JSON, so the agent's MCP client reads the body instead of reporting a
+        # generic error: this sentence is what tells a reader what happened.
+        headers:
+          content-type:
+            value: application/json
+        body:
+          value: '{"jsonrpc":"2.0","error":{"code":-32600,"message":"Forbidden: Insufficient permissions for this tool."}}'

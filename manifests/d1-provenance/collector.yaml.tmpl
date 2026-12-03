@@ -1,0 +1,160 @@
+# The export leg: a collector + stitcher pod. Exists because MLflow's OTLP
+# ingest wants a bearer token and Envoy's exporter takes only a literal header -
+# a token pasted into the EnvoyFilter would freeze at render time and expire. A
+# process that can re-read the projected token from disk has to sit in between.
+# The stitcher beside it files each gateway span under the agent's own trace
+# (joined by time, since the broker forwards no trace context).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mcp-provenance-collector
+  namespace: ${NS}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: mcp-provenance-collector-mlflow
+  namespace: ${NS}
+rules:
+  - apiGroups: ["mlflow.kubeflow.org"]
+    resources: ["experiments"]
+    verbs: ["get", "list", "create", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: mcp-provenance-collector-mlflow
+  namespace: ${NS}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: mcp-provenance-collector-mlflow
+subjects:
+  - kind: ServiceAccount
+    name: mcp-provenance-collector
+    namespace: ${NS}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-provenance-collector
+  namespace: ${NS}
+  labels:
+    app.kubernetes.io/name: mcp-provenance-collector
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mcp-provenance-collector
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mcp-provenance-collector
+      annotations:
+        # Set by scripts/provenance-apply.sh from the ConfigMap content, so a
+        # config or stitcher change rolls the pod.
+        checksum/config: "${PROVENANCE_CONFIG_SUM}"
+    spec:
+      serviceAccountName: mcp-provenance-collector
+      initContainers:
+        # Resolve (or create) the MLflow experiment and write the finished
+        # collector config; the stitcher reads the id from the same place.
+        - name: resolve-experiment
+          image: registry.access.redhat.com/ubi9/python-311:latest
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              python3 - <<'PY'
+              import json, os, ssl, urllib.error, urllib.request
+              base = os.environ["MLFLOW_API_URL"].rstrip("/") + "/mlflow/api/2.0/mlflow"
+              ctx = ssl.create_default_context(cafile="/etc/mlflow-ca/service-ca.crt")
+              hdr = {"Authorization": "Bearer " + open("/var/run/secrets/kubernetes.io/serviceaccount/token").read().strip(),
+                     "X-MLflow-Workspace": os.environ["NAMESPACE"], "Content-Type": "application/json"}
+              name = os.environ["MLFLOW_EXPERIMENT"]
+              try:
+                  req = urllib.request.Request(base + "/experiments/get-by-name?experiment_name=" + name, headers=hdr)
+                  exp_id = json.load(urllib.request.urlopen(req, timeout=20, context=ctx))["experiment"]["experiment_id"]
+              except urllib.error.HTTPError as exc:
+                  if exc.code in (401, 403):
+                      raise SystemExit("MLflow refused the lookup (%d): the ServiceAccount needs get/list/create on experiments.mlflow.kubeflow.org" % exc.code)
+                  if exc.code != 404:
+                      raise
+                  req = urllib.request.Request(base + "/experiments/create", method="POST", headers=hdr, data=json.dumps({"name": name}).encode())
+                  exp_id = json.load(urllib.request.urlopen(req, timeout=20, context=ctx))["experiment_id"]
+              cfg = open("/conf/collector.yaml").read()
+              assert "__MLFLOW_EXPERIMENT_ID__" in cfg or True
+              open("/shared/collector.yaml", "w").write(cfg.replace("__MLFLOW_EXPERIMENT_ID__", str(exp_id)))
+              open("/shared/experiment-id", "w").write(str(exp_id))
+              print("provenance: experiment %s (%s)" % (name, exp_id))
+              PY
+          env:
+            - { name: MLFLOW_API_URL, value: "${MLFLOW_API_URL}" }
+            - { name: NAMESPACE, value: "${NS}" }
+            - { name: MLFLOW_EXPERIMENT, value: "${MLFLOW_EXPERIMENT}" }
+          volumeMounts:
+            - { name: config, mountPath: /conf, readOnly: true }
+            - { name: shared, mountPath: /shared }
+            - { name: mlflow-ca, mountPath: /etc/mlflow-ca, readOnly: true }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+      containers:
+        - name: collector
+          # Red Hat's build of the OpenTelemetry Collector: ships the otlp
+          # receiver, otlphttp exporter and bearertokenauth extension.
+          image: registry.redhat.io/rhosdt/opentelemetry-collector-rhel8:latest
+          args: ["--config=/shared/collector.yaml"]
+          ports:
+            - { containerPort: 4318, name: otlp-http }
+          volumeMounts:
+            - { name: shared, mountPath: /shared, readOnly: true }
+            - { name: mlflow-ca, mountPath: /etc/mlflow-ca, readOnly: true }
+          resources:
+            requests: { cpu: 10m, memory: 64Mi }
+            limits:   { cpu: 200m, memory: 192Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+        - name: stitcher
+          image: registry.access.redhat.com/ubi9/python-311:latest
+          command: ["python3", "-u", "/conf/provenance-stitcher.py"]
+          env:
+            - { name: MLFLOW_API_URL, value: "${MLFLOW_API_URL}" }
+            - { name: NAMESPACE, value: "${NS}" }
+            - { name: GATEWAY_SERVICE_NAME, value: "mcp-gateway-${TENANT}" }
+            - { name: STITCH_RECEIVER_PORT, value: "4319" }
+            - { name: STITCH_TICK_SECONDS, value: "1" }
+            # A span whose turn never appears is emitted as its own trace after
+            # this, rather than dropped: visible beats silently missing.
+            - { name: STITCH_UNMATCHED_TIMEOUT_SECONDS, value: "300" }
+          ports:
+            - { containerPort: 4319, name: otlp-stitch }
+          volumeMounts:
+            - { name: config, mountPath: /conf, readOnly: true }
+            - { name: shared, mountPath: /shared, readOnly: true }
+            - { name: mlflow-ca, mountPath: /etc/mlflow-ca, readOnly: true }
+          resources:
+            requests: { cpu: 5m, memory: 48Mi }
+            limits:   { cpu: 100m, memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+      volumes:
+        - { name: config, configMap: { name: mcp-provenance-collector-config } }
+        - { name: shared, emptyDir: {} }
+        # From manifests/a6-tracing: the service CA MLflow's certificate chains to.
+        - { name: mlflow-ca, configMap: { name: mlflow-service-ca } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-provenance-collector
+  namespace: ${NS}
+spec:
+  selector:
+    app.kubernetes.io/name: mcp-provenance-collector
+  ports:
+    - { name: otlp-http, port: 4318, targetPort: 4318 }

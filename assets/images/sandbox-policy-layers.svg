@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -10 1141 610" width="1141" height="610" font-family="'Red Hat Text','Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="-10" width="1141" height="610" fill="#ffffff"/>
+<text x="40.0" y="32.8" font-size="24" fill="#1e1e1e" text-anchor="start"><tspan x="40.0" dy="0.0">Two kinds of rules: fixed when the sandbox is created, or changeable while it runs</tspan></text>
+<text x="60.0" y="84.2" font-size="15" fill="#495057" text-anchor="start"><tspan x="60.0" dy="0.0">sandbox create --policy policy.yaml</tspan></text>
+<path d="M60.0 100.0 L1100.0 100.0" fill="none" stroke="#495057" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1110.0" y="103.3" font-size="14" fill="#495057" text-anchor="start"><tspan x="1110.0" dy="0.0">time</tspan></text>
+<text x="60.0" y="122.3" font-size="13" fill="#495057" text-anchor="start"><tspan x="60.0" dy="0.0">creation</tspan></text>
+<text x="620.0" y="122.3" font-size="13" fill="#495057" text-anchor="start"><tspan x="620.0" dy="0.0">running: policy update ... --wait</tspan></text>
+<rect x="40" y="150" width="520" height="330" rx="10" fill="none" stroke="#c92a2a" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="52.0" y="173.2" font-size="16" fill="#c92a2a" text-anchor="start"><tspan x="52.0" dy="0.0">STATIC - locked at creation; change = recreate</tspan></text>
+<rect x="70" y="200" width="460" height="70" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="300.0" y="230.4" font-size="17" fill="#495057" text-anchor="middle"><tspan x="300.0" dy="0.0">filesystem_policy</tspan></text>
+<text x="300.0" y="251.8" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="300.0" dy="0.0">read_only: [/usr, /etc, ...]   read_write: [/sandbox, /tmp]</tspan></text>
+<rect x="70" y="290" width="460" height="70" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="300.0" y="320.4" font-size="17" fill="#495057" text-anchor="middle"><tspan x="300.0" dy="0.0">landlock</tspan></text>
+<text x="300.0" y="341.9" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="300.0" dy="0.0">the kernel itself refuses paths outside the lists</tspan></text>
+<rect x="70" y="380" width="460" height="70" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="300.0" y="410.4" font-size="17" fill="#495057" text-anchor="middle"><tspan x="300.0" dy="0.0">process</tspan></text>
+<text x="300.0" y="431.9" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="300.0" dy="0.0">run_as_user / run_as_group inside the box</tspan></text>
+<rect x="600" y="150" width="520" height="330" rx="10" fill="none" stroke="#2f9e44" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="612.0" y="173.2" font-size="16" fill="#2f9e44" text-anchor="start"><tspan x="612.0" dy="0.0">DYNAMIC - hot-reloaded, versioned</tspan></text>
+<rect x="630" y="200" width="460" height="110" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="860.0" y="234.2" font-size="17" fill="#2f9e44" text-anchor="middle"><tspan x="860.0" dy="0.0">network_policies</tspan></text>
+<text x="860.0" y="255.6" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="860.0" dy="0.0">named rules: host:port, access, protocol, enforcement</tspan><tspan x="860.0" dy="16.2">and the binaries allowed to use them</tspan><tspan x="860.0" dy="16.2">opened one door at a time</tspan></text>
+<rect x="630" y="340" width="460" height="110" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="860.0" y="382.3" font-size="17" fill="#2f9e44" text-anchor="middle"><tspan x="860.0" dy="0.0">network_middlewares</tspan></text>
+<text x="860.0" y="403.7" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="860.0" dy="0.0">optional per-host transforms (redaction, ...)</tspan><tspan x="860.0" dy="16.2">not used by this manual</tspan></text>
+<rect x="40" y="520" width="520" height="60" rx="10" fill="#fff9db" stroke="#5c5f66" stroke-width="2"/>
+<text x="300.0" y="554.5" font-size="14" fill="#1e1e1e" text-anchor="middle"><tspan x="300.0" dy="0.0">enforced by: the supervisor + Linux Landlock, before the agent starts</tspan></text>
+<rect x="600" y="520" width="520" height="60" rx="10" fill="#fff9db" stroke="#5c5f66" stroke-width="2"/>
+<text x="860.0" y="554.5" font-size="14" fill="#1e1e1e" text-anchor="middle"><tspan x="860.0" dy="0.0">enforced by: the supervisor&#x27;s egress proxy, on every connection</tspan></text>
+</svg>

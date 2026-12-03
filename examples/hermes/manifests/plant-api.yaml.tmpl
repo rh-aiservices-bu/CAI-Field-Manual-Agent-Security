@@ -1,0 +1,53 @@
+# The example's simulated water-treatment plant. One replica on purpose: the
+# plant state lives in memory behind a lock, and two replicas would be two
+# divergent plants behind one Service.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: plant-api
+  namespace: ${NS}
+  labels:
+    app.kubernetes.io/name: plant-api
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: plant-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: plant-api
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: plant-api
+          image: ${PLANT_API_IMAGE}
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            - { name: PLANT_TICK_SECONDS, value: "1.0" }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 192Mi }
+            limits:   { cpu: 500m, memory: 384Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: plant-api
+  namespace: ${NS}
+spec:
+  selector:
+    app.kubernetes.io/name: plant-api
+  ports:
+    - { name: http, port: 8080, targetPort: http }

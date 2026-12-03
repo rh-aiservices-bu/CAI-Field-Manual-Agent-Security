@@ -1,0 +1,38 @@
+apiVersion: operator.openshift.io/v1alpha1
+kind: SpireServer
+metadata:
+  name: cluster
+spec:
+  # Must equal the OIDC discovery provider's jwtIssuer AND that Route's real
+  # hostname. A mismatch does not fail loudly: discovery serves an issuer that
+  # does not match the one in the token, and every verification fails with
+  # something that reads like a key problem.
+  jwtIssuer: "https://${SPIRE_OIDC_HOST}"
+  caKeyType: rsa-2048
+  # Spelled the way the operator normalises durations (1h0m0s, not 1h), so a
+  # GitOps tool does not report the CR OutOfSync forever.
+  caValidity: 24h0m0s
+  caSubject:
+    commonName: "Agent Security SPIRE CA"
+    organization: "Agent Security Field Manual"
+    country: "US"
+  # Short-lived on purpose: an SVID should expire faster than a leaked secret
+  # is useful. One hour for X.509, five minutes for JWT (the operator's defaults).
+  defaultX509Validity: 1h0m0s
+  defaultJWTValidity: 5m0s
+  datastore:
+    # sqlite is right for one cluster: a single writer, no HA.
+    databaseType: sqlite3
+    connectionString: "/run/spire/data/datastore.sqlite3"
+    maxOpenConns: 100
+    maxIdleConns: 2
+    # The operator writes these two defaults back; declaring them keeps the
+    # live object equal to this file.
+    connMaxLifetime: 0
+    disableMigration: "false"
+  persistence:
+    accessMode: ReadWriteOnce
+    size: 2Gi
+    storageClass: "${SPIRE_STORAGE_CLASS}"
+  logLevel: info
+  logFormat: text

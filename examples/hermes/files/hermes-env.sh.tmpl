@@ -1,0 +1,24 @@
+# Environment for start-hermes, uploaded as /sandbox/hermes/hermes-env.sh.
+# Rendered by examples/hermes/prepare-files.sh --stage <stage>.
+export HERMES_HOME=/sandbox/.hermes
+export HERMES_PROFILE=default
+export XDG_STATE_HOME=/sandbox/.hermes/state
+export API_SERVER_ENABLED=true
+export API_SERVER_HOST=127.0.0.1
+export API_SERVER_PORT=${AGENT_PORT}
+export API_SERVER_KEY='${API_SERVER_KEY}'
+# How Hermes gets the token it sends to the MCP Gateway. The image's start
+# script runs a token refresher before Hermes starts and keeps it running; what
+# the refresher publishes depends on the stage this file was rendered for:
+#   sandbox, tools   no gate yet: a fixed dummy value Hermes never sends
+#   user-token       a password grant as the operator user (Gate tools on the user)
+#   attested         OpenShell's placeholder, swapped for a real token at egress
+export MCP_SERVER_NAME='gateway'
+export MCP_CLIENT_ID='${MCP_CLIENT_ID}'
+export MCP_USERNAME='${MCP_USERNAME}'
+export MCP_PASSWORD='${MCP_PASSWORD}'
+export MCP_TOKEN_URL='${MCP_TOKEN_URL}'
+export MCP_TOKEN_PLACEHOLDER='${MCP_TOKEN_PLACEHOLDER}'
+export TOKEN_REFRESH_SECONDS='300'
+# Seed the soul before Hermes writes its stock default.
+cp /sandbox/hermes/SOUL.md /sandbox/.hermes/SOUL.md 2>/dev/null || true

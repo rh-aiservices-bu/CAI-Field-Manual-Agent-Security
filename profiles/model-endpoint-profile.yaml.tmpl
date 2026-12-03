@@ -1,0 +1,32 @@
+# Provider profile for the OpenAI-compatible model endpoint. Import once per
+# gateway (scripts/seed-model-provider.sh does), then create a provider of type
+# `model-endpoint` holding the real API key.
+#
+# Why a profile instead of `provider create --type openai`: on 0.0.116 the legacy
+# built-in type has no endpoints to bind the credential to, so OpenShell delivers
+# NOTHING to the sandbox - OPENAI_API_KEY is simply absent and the agent sends
+# whatever literal its config holds. A profile that names the model host gives
+# the credential a resolution boundary: the sandbox receives an opaque
+# placeholder in OPENAI_API_KEY and the egress proxy substitutes the real key
+# only on requests to this host.
+#
+# Declare YOUR model's host, never api.openai.com, unless that is your model.
+id: model-endpoint
+display_name: Model endpoint (OpenAI-compatible)
+description: OpenAI-compatible inference at ${MODEL_HOST}
+category: inference
+inference_capable: true
+credentials:
+  - name: api_key
+    description: API key for the model endpoint
+    required: true
+    auth_style: bearer
+    header_name: authorization
+    env_vars:
+      - OPENAI_API_KEY
+endpoints:
+  - host: "${MODEL_HOST}"
+    port: 443
+    protocol: rest
+    access: full
+    enforcement: enforce

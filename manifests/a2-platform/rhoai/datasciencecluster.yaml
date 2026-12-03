@@ -1,0 +1,28 @@
+# v2 is the storage version in RHOAI 3.5. v1 is still served but its component
+# set differs (no datasciencepipelines/codeflare; mlflowoperator and
+# mcplifecycleoperator are first-class), so this pins v2 on purpose.
+apiVersion: datasciencecluster.opendatahub.io/v2
+kind: DataScienceCluster
+metadata:
+  name: default-dsc
+spec:
+  components:
+    # --- what this manual uses ---
+    kserve: { managementState: Managed }                # model serving, underpins aigateway
+    aigateway: { managementState: Managed }             # creates the data-science-gateway-class GatewayClass the MCP Gateway rides on
+    mcplifecycleoperator: { managementState: Managed }  # runs MCPServer resources. NOT the MCP Gateway (that is the mcp-gateway operator)
+    mlflowoperator: { managementState: Managed }        # the agent's traces land in MLflow
+    dashboard: { managementState: Managed }             # the RHOAI console; MLflow's UI hangs off it at /mlflow
+    # --- off: not on this manual's path ---
+    trustyai: { managementState: Removed }
+    workbenches: { managementState: Removed }
+    llamastackoperator: { managementState: Removed }
+    ogx: { managementState: Removed }
+    modelregistry: { managementState: Removed }
+    aipipelines: { managementState: Removed }
+    kueue: { managementState: Removed }
+    ray: { managementState: Removed }
+    trainer: { managementState: Removed }
+    trainingoperator: { managementState: Removed }
+    sparkoperator: { managementState: Removed }
+    feastoperator: { managementState: Removed }

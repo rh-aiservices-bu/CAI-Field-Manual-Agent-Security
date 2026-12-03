@@ -1,0 +1,51 @@
+# The gate, now asking TWO questions. Patterns inside one patternMatching block
+# are AND-ed: the user must hold the tool role (first pattern) AND the caller
+# must be the attested agent (second). Holding every permission is no longer
+# sufficient; being the agent is not sufficient either.
+#
+# The azp compared against is the sandbox's SPIFFE ID, because the agent
+# client's id in the realm IS that SPIFFE ID (see scripts/apply-realm-identity.sh).
+# No fallback on purpose: if attestation is not working the call is refused,
+# not quietly accepted on a password-grant token.
+apiVersion: kuadrant.io/v1
+kind: AuthPolicy
+metadata:
+  name: mcp-authz-policy
+  namespace: ${NS}
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: ${GATEWAY_NAME}
+    sectionName: mcps
+  rules:
+    authentication:
+      anonymous:
+        anonymous: {}
+        when:
+          - predicate: '!request.headers.exists(h, h == "x-mcp-toolname")'
+      realm:
+        jwt:
+          issuerUrl: ${REALM_ISSUER}
+        when:
+          - predicate: 'request.headers.exists(h, h == "x-mcp-toolname")'
+    authorization:
+      tool-access-check:
+        when:
+          - predicate: "request.headers.exists(h, h == 'x-mcp-toolname')"
+          - predicate: "request.headers['x-mcp-method'] == 'tools/call'"
+        patternMatching:
+          patterns:
+            - predicate: |
+                ('tool:' + request.headers['x-mcp-toolname']) in (has(auth.identity.resource_access) && auth.identity.resource_access.exists(p, p == request.headers['x-mcp-servername']) ? auth.identity.resource_access[request.headers['x-mcp-servername']].roles : [])
+            # The intersection.
+            - predicate: "has(auth.identity.azp) && auth.identity.azp == '${AGENT_SPIFFE_ID}'"
+    response:
+      unauthorized:
+        # JSON, so the agent's MCP client reads the body instead of reporting a
+        # generic error: this sentence is what tells a reader what happened.
+        headers:
+          content-type:
+            value: application/json
+        body:
+          value: '{"jsonrpc":"2.0","error":{"code":-32600,"message":"Forbidden: Insufficient permissions for this tool."}}'

@@ -1,0 +1,41 @@
+# Who the agent is to MLflow.
+#
+# MLflow runs with --app-name=kubernetes-auth: every request becomes a
+# SelfSubjectAccessReview against group mlflow.kubeflow.org in the namespace
+# named by X-MLflow-Workspace. No CRD backs that group and none is needed - RBAC
+# matches the strings. Creating the experiment is `create`; posting spans to
+# /v1/traces is `update` on the experiment named in x-mlflow-experiment-id.
+# Without this Role, reads answer 200 and writes 403 PERMISSION_DENIED.
+#
+# The agent authenticates with a token for this ServiceAccount, minted by
+# scripts/mlflow-sandbox-token.sh. Long-lived on purpose: what goes into the
+# sandbox is a static file, and the sandbox has no way to rotate it.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent-tracing
+  namespace: ${NS}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: agent-tracing-mlflow
+  namespace: ${NS}
+rules:
+  - apiGroups: ["mlflow.kubeflow.org"]
+    resources: ["experiments"]
+    verbs: ["get", "list", "create", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-tracing-mlflow
+  namespace: ${NS}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: agent-tracing-mlflow
+subjects:
+  - kind: ServiceAccount
+    name: agent-tracing
+    namespace: ${NS}

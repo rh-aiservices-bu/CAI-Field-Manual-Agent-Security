@@ -1,0 +1,111 @@
+# Keeps the operator's token in the gateway alive.
+#
+# The stored operator token is BROKER-ONLY: OpenShell cannot refresh it, and
+# with accessTokenLifespan at 1800 s it dies every half hour. This Deployment
+# mints a fresh one by the password grant every RESTAMP_SECONDS (default 900)
+# and runs `openshell provider update`. That update also bumps the provider
+# revision in the supervisor's cache key, which drops every cached exchanged
+# token - so a re-stamp is also how a revoked role stops working within the
+# cache TTL rather than after it. The intersection chapter's role watch calls
+# the same update on a role change.
+#
+# The CLI image is ubi-minimal: curl, sed, grep and coreutils, no python. The
+# script parses Keycloak's reply with sed on purpose.
+#
+# Posture, stated plainly: this pod holds the operator's password (Secret
+# operator-credentials) and the gateway's client certificate. It is the one
+# bespoke piece in the design; `--from-oidc-token` would replace it if the
+# gateway were registered for OIDC instead of mTLS.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: operator-token-restamp
+  namespace: ${NS}
+data:
+  restamp.sh: |
+    #!/usr/bin/env bash
+    set -uo pipefail
+    log() { echo "[$(date -u +%H:%M:%S)] $*"; }
+    mkdir -p "$XDG_CONFIG_HOME/openshell/gateways/openshell/mtls"
+    cp /mtls/ca.crt /mtls/tls.crt /mtls/tls.key "$XDG_CONFIG_HOME/openshell/gateways/openshell/mtls/"
+    openshell gateway add "$GATEWAY_URL" --local --name openshell >/dev/null 2>&1 || true
+    openshell gateway select openshell >/dev/null 2>&1
+    until openshell provider get "$MCP_PROVIDER" >/dev/null 2>&1; do log "waiting for provider $MCP_PROVIDER (run scripts/seed-mcp-provider.sh)"; sleep 30; done
+    while true; do
+      tok=$(curl -sk --max-time 20 -X POST "$TOKEN_ENDPOINT" -d grant_type=password -d "client_id=$PUBLIC_CLIENT_ID" \
+              -d "username=$OPERATOR_USER" --data-urlencode "password=$(cat /credentials/password)" \
+            | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
+      if [ -z "$tok" ]; then log "could not mint an operator token; retrying in 60s"; sleep 60; continue; fi
+      if openshell provider update "$MCP_PROVIDER" --credential "operator_token=$tok" >/dev/null 2>&1; then
+        log "re-stamped $MCP_PROVIDER (cached exchanged tokens dropped); next in ${RESTAMP_SECONDS}s"
+      else
+        log "provider update FAILED; the intermediate exchange will start refusing when the stored token expires"
+      fi
+      sleep "$RESTAMP_SECONDS"
+    done
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: operator-token-restamp
+  namespace: ${NS}
+  labels:
+    app.kubernetes.io/name: operator-token-restamp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: operator-token-restamp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: operator-token-restamp
+    spec:
+      containers:
+        - name: restamp
+          image: ${OPENSHELL_CLI_IMAGE}
+          command: ["bash", "/scripts/restamp.sh"]
+          env:
+            - { name: HOME, value: /home/cli }
+            - { name: XDG_CONFIG_HOME, value: /home/cli/.config }
+            - { name: GATEWAY_URL, value: "${OPENSHELL_GATEWAY_URL}" }
+            - { name: TOKEN_ENDPOINT, value: "${TOKEN_ENDPOINT}" }
+            - { name: PUBLIC_CLIENT_ID, value: "${PUBLIC_CLIENT_ID}" }
+            - { name: OPERATOR_USER, value: "${OPERATOR_USER}" }
+            - { name: MCP_PROVIDER, value: "${MCP_PROVIDER}" }
+            - { name: RESTAMP_SECONDS, value: "900" }
+            - { name: TOKIO_WORKER_THREADS, value: "2" }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 10m, memory: 64Mi }
+            limits:   { cpu: 200m, memory: 256Mi }
+          volumeMounts:
+            - { name: scripts, mountPath: /scripts, readOnly: true }
+            - { name: mtls, mountPath: /mtls, readOnly: true }
+            - { name: credentials, mountPath: /credentials, readOnly: true }
+            - { name: home, mountPath: /home/cli }
+      volumes:
+        - { name: scripts, configMap: { name: operator-token-restamp } }
+        - { name: mtls, secret: { secretName: openshell-client-tls } }
+        # oc create secret generic operator-credentials --from-literal=password=... -n $NS
+        - { name: credentials, secret: { secretName: operator-credentials } }
+        - { name: home, emptyDir: {} }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: openshell-gateway-ingress-from-restamp
+  namespace: ${NS}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: openshell
+      app.kubernetes.io/instance: ${OPENSHELL_RELEASE}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: operator-token-restamp

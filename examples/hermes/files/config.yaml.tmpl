@@ -1,0 +1,49 @@
+# Hermes configuration, uploaded into the sandbox as /sandbox/hermes/config.yaml.
+# Rendered by examples/hermes/prepare-files.sh. No key is ever written here:
+# api_key is an environment reference that Hermes expands inside the sandbox,
+# where OPENAI_API_KEY holds OpenShell's placeholder, not the key.
+security:
+  allow_private_urls: true
+
+approvals:
+  mode: "off"
+
+agent:
+  disabled_toolsets: [code_execution, memory]
+
+platform_toolsets:
+  api_server: [terminal, file, skills, web]
+
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+
+skills:
+  creation_nudge_interval: 0
+
+model:
+  default: ${MODEL_NAME}
+  provider: custom
+  base_url: ${MODEL_BASE_URL}
+  api_key: ${OPENAI_API_KEY_REF}
+
+custom_providers:
+  - name: ${MODEL_NAME}
+    base_url: ${MODEL_BASE_URL}
+    api_key: ${OPENAI_API_KEY_REF}
+    model: ${MODEL_NAME}
+
+${MCP_SERVERS_BLOCK}
+# Hermes' own API server, reached only over the sandbox's loopback through
+# `openshell service expose`. The relay in front of it (Connect a UI) does not
+# forward a bearer, so loopback callers are accepted without one. skip_auth is a
+# patch carried by the example image; see examples/hermes/README.md.
+platforms:
+  api_server:
+    enabled: true
+    extra:
+      skip_auth: true
+
+plugins:
+  enabled:
+${PLUGINS_BLOCK}

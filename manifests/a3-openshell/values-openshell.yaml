@@ -1,0 +1,43 @@
+# Helm values for the vendored OpenShell gateway chart (charts/vendor/helm-chart-0.0.116.tgz)
+# on OpenShift, for the sandbox section. The identity section flips ONE value
+# on top of this file (manifests/c2-identity/values-openshell-spiffe.yaml).
+#
+#   helm upgrade --install "$OPENSHELL_RELEASE" charts/vendor/helm-chart-0.0.116.tgz \
+#     -n "$NS" -f manifests/a3-openshell/values-openshell.yaml
+#
+# The release name MUST contain "openshell" (scripts/env.sh explains why).
+
+# 0.0.116 added a render-time preflight that fails unless the Agent Sandbox CRDs
+# appear in .Capabilities.APIVersions. With `helm template` and GitOps tools
+# that render client-side it fails even when the CRDs are present, so it is
+# off. If Agent Sandbox really were missing, `openshell sandbox create` fails
+# with a clearer message than a render error.
+agentSandbox:
+  preflight:
+    enabled: false
+
+# OpenShift assigns UIDs from the namespace's range; the chart's fixed 1000 and
+# fsGroup are rejected by the restricted-v2 SCC.
+podSecurityContext:
+  fsGroup: null
+securityContext:
+  runAsUser: null
+
+server:
+  providerTokenGrants:
+    spiffe:
+      # Off in this section: on, the gateway and every sandbox pod mount the
+      # csi.spiffe.io driver, which does not exist until the SPIRE chapter. The
+      # identity section turns it on with values-openshell-spiffe.yaml.
+      enabled: false
+  auth:
+    # The CLI reaches the gateway over mTLS with the client certificate the
+    # chart generates (Secret openshell-client-tls); only pods and people who
+    # hold that certificate get in. With that boundary in place the gateway
+    # skips per-user authentication. For a shared gateway, configure
+    # server.oidc instead and set this back to false.
+    allowUnauthenticatedUsers: true
+
+resources:
+  requests: { cpu: 50m, memory: 128Mi }
+  limits:   { cpu: 500m, memory: 512Mi }

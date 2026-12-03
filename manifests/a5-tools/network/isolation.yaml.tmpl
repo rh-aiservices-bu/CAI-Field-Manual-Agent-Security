@@ -1,0 +1,30 @@
+# Default-deny ingress for the workloads in this namespace, re-allowing exactly
+# two sources: pods in the same namespace and the ingress router. A pod no
+# NetworkPolicy selects accepts traffic from anywhere on the cluster - measured
+# live, a pod in another namespace reached a plant API with HTTP 200, straight
+# past the gateway and the sandbox.
+#
+# Different direction from the sandbox policy (which governs what the agent may
+# reach OUTBOUND), so not redundant with it. OpenShell's own pods are excluded:
+# manifests/a3-openshell/networkpolicies.yaml.tmpl already closes them down.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-within-namespace
+  namespace: ${NS}
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: NotIn
+        values: [openshell]
+      - key: agents.x-k8s.io/sandbox-name-hash
+        operator: DoesNotExist
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              policy-group.network.openshift.io/ingress: ""

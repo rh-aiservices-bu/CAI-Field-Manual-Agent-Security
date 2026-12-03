@@ -1,0 +1,90 @@
+sections: [hero, cards, faq, cta]
+
+hero:
+  align: center
+  eyebrow: agent security
+  title_lines:
+    - words: [{ text: "Put the agent in a box.", style: primary }]
+    - words: [{ text: "Then give it a name." }]
+  lead: A field manual for running an AI agent on OpenShift so that it cannot reach what it should not, cannot hold a secret, and every tool it touches is checked against who asked and which agent is asking.
+  actions:
+    - { label: Open the manual, url: agent-security/, icon: fa-solid fa-book-open, style: primary }
+    - { label: Sandbox the agent, url: agent-security/sandbox/, icon: fa-solid fa-box }
+    - { label: Give the agent an identity, url: agent-security/user-permissions/, icon: fa-solid fa-id-badge }
+
+cards:
+  eyebrow: Inside this manual
+  title: Every section, in reading order
+  columns: 3
+  text: The first section is a complete result on its own. The identity sections each add one capability.
+  items:
+    - title: Before you start
+      desc: Every acronym explained once, the tools, the names this manual derives, and the model endpoint you bring.
+      icon: fa-solid fa-list-check
+      url: agent-security/before-you-start/
+    - title: Automated setup
+      desc: One script that runs the sections in order, with the same gates the chapters use.
+      icon: fa-solid fa-bolt
+      url: agent-security/quick-start/
+    - title: Sandbox the agent
+      desc: NVIDIA OpenShell - the gateway, a sandbox with explicit file, kernel and network policy, credentials that never enter it, tools through one door, the agent's own traces.
+      icon: fa-solid fa-box
+      url: agent-security/sandbox/
+    - title: Gate tools on the user
+      desc: Keycloak roles become tool permissions; the MCP Gateway says yes or no per tool call.
+      icon: fa-solid fa-user-lock
+      url: agent-security/user-permissions/
+    - title: Attested agent identity
+      desc: SPIFFE/SPIRE gives the sandbox a badge; Keycloak mints a token naming both the human and the agent; the gateway enforces the intersection.
+      icon: fa-solid fa-id-badge
+      url: agent-security/agent-identity/
+    - title: Verified provenance
+      desc: The gateway's decision - who asked, which agent, which tool - lands inside the agent's own trace.
+      icon: fa-solid fa-fingerprint
+      url: agent-security/provenance/
+    - title: The GitOps way
+      desc: The same manifests through Argo CD - sync waves, the dry-run trap, the post-sync jobs.
+      icon: fa-solid fa-code-branch
+      url: agent-security/gitops/
+    - title: Newer OpenShell
+      desc: What moved after 0.0.116 - chart location, values, security posture. Untested notes.
+      icon: fa-solid fa-arrow-up-right-dots
+      url: agent-security/openshell-newer/
+    - title: Experimental
+      desc: Per-tool token minting via a patch to OpenShell - built, half verified, hazards listed.
+      icon: fa-solid fa-flask
+      url: agent-security/experimental/
+    - title: Troubleshooting
+      desc: Cross-chapter issues, a triage order, and every tracker referenced in the manual.
+      icon: fa-solid fa-triangle-exclamation
+      url: agent-security/troubleshooting/
+    - title: Reference
+      desc: SPIFFE and SPIRE from zero, the JWT-SVID, the token flow, every identifier and lifetime, bring your own agent.
+      icon: fa-solid fa-book
+      url: agent-security/reference/
+    - title: Demos
+      desc: Scripted walkthroughs that show the result to someone else in a few minutes.
+      icon: fa-solid fa-play
+      url: agent-security/demos/
+    - title: Cleanup
+      desc: Remove it all, in the order the finalizers want.
+      icon: fa-solid fa-broom
+      url: agent-security/cleanup/
+
+cta:
+  title: We want your feedback.
+  text: Report issues here
+  label: Github Issues
+  url: https://github.com/rh-aiservices-bu/CAI-Field-Manual-Agent-Security/issues
+  style: primary
+
+faq:
+  eyebrow: For readers
+  title: Questions people actually ask
+  items:
+    - question: Do I need all of it?
+      answer: No. Sandbox the agent is a complete, useful result on its own. Gate tools on the user needs its MCP Gateway but not the sandbox. Attested agent identity needs both. Verified provenance needs the traces and the gate.
+    - question: Why does every command show its expected output?
+      answer: Because a step is done when its verify output matches, not when the command returns.
+    - question: Why is per-tool token minting marked experimental?
+      answer: Stock OpenShell selects a credential by host, port and path - every MCP tool call goes to the same path. The fix is a patch to OpenShell that is built but only half verified. The manual says exactly which half.

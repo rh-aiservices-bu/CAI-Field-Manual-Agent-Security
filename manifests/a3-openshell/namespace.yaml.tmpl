@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ${NS}
+  labels:
+    # Puts this namespace in scope of the AdminNetworkPolicy from
+    # manifests/a2-platform/network: MCP servers here are reachable only
+    # through the MCP Gateway.
+    agent-security/tenant: "true"

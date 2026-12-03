@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Apply the sub-directories one at a time in the chapter's order; each CRD
+# appears only after its operator is installed, so a single `oc apply -k` of
+# this directory fails on a fresh cluster until all three operators are up.
+resources:
+  - rhoai/
+  - kuadrant/
+  - mlflow/
+  - network/

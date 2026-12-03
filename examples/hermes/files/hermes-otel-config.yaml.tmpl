@@ -1,0 +1,22 @@
+# hermes_otel plugin config, uploaded as /sandbox/hermes/hermes-otel-config.yaml.
+# The plugin itself is in the image; start-hermes installs it only when this
+# file is present. Rendered by examples/hermes/prepare-files.sh from the
+# experiment id and the long-lived token that scripts/mlflow-*.sh produce.
+enabled: true
+force_flush_on_session_end: true
+capture_sender_id: true
+capture_conversation_history: true
+backends:
+  - type: otlp
+    name: mlflow
+    # The relay (manifests/a6-tracing), over plain HTTP: OpenShell's egress proxy
+    # re-originates TLS with public roots only, so it cannot verify MLflow's
+    # service-CA certificate. OTLP ingest sits at the server root, not under the
+    # /mlflow prefix the REST API uses.
+    endpoint: "http://mlflow-relay.${NS}.svc.cluster.local:8788/v1/traces"
+    metrics: false
+    logs: false
+    headers:
+      x-mlflow-experiment-id: "${MLFLOW_EXPERIMENT_ID}"
+      Authorization: "Bearer ${MLFLOW_TOKEN}"
+      X-MLflow-Workspace: "${NS}"

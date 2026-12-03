@@ -1,0 +1,16 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: rhbk-operator
+  namespace: keycloak
+spec:
+  name: rhbk-operator
+  # 26.4 on purpose. Two preview features this manual relies on - the `spiffe`
+  # identity provider and the `federated-jwt` client authenticator - are
+  # verified on 26.4.18. Newer channels exist (stable-v26.6); they are untested
+  # here.
+  channel: stable-v26.4
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  startingCSV: rhbk-operator.v26.4.18-opr.2
+  installPlanApproval: Manual

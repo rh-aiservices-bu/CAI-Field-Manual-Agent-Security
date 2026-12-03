@@ -1,0 +1,52 @@
+# OpenTelemetry Collector config. Receives the gateway's spans over plain OTLP
+# in-namespace, keeps only authorized tools/call spans that carry an actor,
+# promotes the provenance tags to resource attributes (MLflow shows those as
+# trace tags; span attributes are invisible over its API), and hands them to the
+# stitcher in the same pod, which files each under the agent's own trace.
+# __MLFLOW_EXPERIMENT_ID__ is filled in by the pod's init container.
+extensions:
+  bearertokenauth:
+    scheme: Bearer
+    # filename, never a literal: the projected token rotates and the extension re-reads it.
+    filename: /var/run/secrets/kubernetes.io/serviceaccount/token
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+processors:
+  batch:
+    timeout: 1s
+    send_batch_size: 64
+  filter:
+    error_mode: ignore
+    traces:
+      span:
+        - 'attributes["provenance.tool"] == nil'
+        - 'attributes["provenance.tool"] == "none"'
+        # initialize and notifications/initialized carry the tool name too; only tools/call is an invocation.
+        - 'attributes["provenance.mcp_method"] != "tools/call"'
+        # A span that names nobody is worse than no span.
+        - 'attributes["provenance.actor"] == nil'
+        - 'attributes["provenance.actor"] == "none"'
+  groupbyattrs:
+    keys: [provenance.actor, provenance.tool, provenance.server, provenance.mcp_method]
+  resource:
+    attributes:
+      - { key: service.name, value: "mcp-gateway-${TENANT}", action: upsert }
+exporters:
+  otlphttp/stitcher:
+    endpoint: "http://localhost:4319"
+    encoding: json
+    tls: { insecure: true }
+    retry_on_failure: { enabled: true, initial_interval: 1s, max_elapsed_time: 30s }
+service:
+  extensions: [bearertokenauth]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [filter, groupbyattrs, resource, batch]
+      exporters: [otlphttp/stitcher]
+  telemetry:
+    logs:
+      level: "warn"

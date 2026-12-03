@@ -1,0 +1,16 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: rhods-operator
+  namespace: redhat-ods-operator
+spec:
+  name: rhods-operator
+  channel: stable-3.5
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  # Pinned to the version this manual was validated with. Manual approval means
+  # nothing upgrades on its own: approve the generated InstallPlan with
+  # scripts/approve-installplans.sh (it approves only plans whose CSVs are all
+  # listed in manifests/a1-operators/pins.txt).
+  startingCSV: rhods-operator.3.5.0
+  installPlanApproval: Manual

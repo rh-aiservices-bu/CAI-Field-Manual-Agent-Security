@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -10 1300 391" width="1300" height="391" font-family="'Red Hat Text','Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="-10" width="1300" height="391" fill="#ffffff"/>
+<text x="40.0" y="32.8" font-size="24" fill="#1e1e1e" text-anchor="start"><tspan x="40.0" dy="0.0">The token the MCP Gateway sees, as the manual proceeds</tspan></text>
+<text x="40.0" y="77.1" font-size="18" fill="#495057" text-anchor="start"><tspan x="40.0" dy="0.0">Sandbox section</tspan></text>
+<text x="470.0" y="77.1" font-size="18" fill="#9c36b5" text-anchor="start"><tspan x="470.0" dy="0.0">Gate tools on the user</tspan></text>
+<text x="900.0" y="77.1" font-size="18" fill="#1971c2" text-anchor="start"><tspan x="900.0" dy="0.0">Attested agent identity</tspan></text>
+<rect x="40" y="100" width="380" height="230" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="230.0" y="203.2" font-size="20" fill="#495057" text-anchor="middle"><tspan x="230.0" dy="0.0">no token</tspan></text>
+<text x="230.0" y="225.6" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="230.0" dy="0.0">the gateway is open</tspan><tspan x="230.0" dy="16.2">anyone in the namespace can call any tool</tspan></text>
+<rect x="470" y="100" width="380" height="230" rx="10" fill="#f3d9fa" stroke="#9c36b5" stroke-width="2"/>
+<text x="660.0" y="161.3" font-size="16" fill="#9c36b5" text-anchor="middle"><tspan x="660.0" dy="0.0">operator&#x27;s token (password grant)</tspan></text>
+<text x="660.0" y="182.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="660.0" dy="0.0">iss  the realm</tspan><tspan x="660.0" dy="16.2">sub  operator</tspan><tspan x="660.0" dy="16.2">azp  mcp-gateway (the public client)</tspan><tspan x="660.0" dy="16.2">resource_access  the operator&#x27;s 18 tool roles</tspan><tspan x="660.0" dy="16.2">exp  30 minutes</tspan><tspan x="660.0" dy="16.2"> </tspan><tspan x="660.0" dy="16.2">held INSIDE the sandbox; the agent IS the operator</tspan></text>
+<rect x="900" y="100" width="400" height="230" rx="10" fill="#d0ebff" stroke="#1971c2" stroke-width="2"/>
+<text x="1100.0" y="153.2" font-size="16" fill="#1971c2" text-anchor="middle"><tspan x="1100.0" dy="0.0">exchanged token</tspan></text>
+<text x="1100.0" y="174.3" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1100.0" dy="0.0">iss  the realm</tspan><tspan x="1100.0" dy="16.2">sub  operator</tspan><tspan x="1100.0" dy="16.2">azp  spiffe://.../sa/&lt;release&gt;-sandbox</tspan><tspan x="1100.0" dy="16.2">aud  http://&lt;mcp gateway&gt;:8080/mcp</tspan><tspan x="1100.0" dy="16.2">resource_access  operator&#x27;s roles AND agent&#x27;s delegable set</tspan><tspan x="1100.0" dy="16.2">exp  30 minutes, cached 5</tspan><tspan x="1100.0" dy="16.2"> </tspan><tspan x="1100.0" dy="16.2">never inside the sandbox; the proxy places it</tspan></text>
+<path d="M420.0 215.0 L470.0 215.0" fill="none" stroke="#9c36b5" stroke-width="2" marker-end="url(#ah)"/>
+<text x="395.0" y="357.4" font-size="13" fill="#9c36b5" text-anchor="start"><tspan x="395.0" dy="0.0">+ Keycloak realm, AuthPolicy</tspan></text>
+<path d="M850.0 215.0 L900.0 215.0" fill="none" stroke="#1971c2" stroke-width="2" marker-end="url(#ah)"/>
+<text x="800.0" y="357.4" font-size="13" fill="#1971c2" text-anchor="start"><tspan x="800.0" dy="0.0">+ SPIRE badges, token exchange</tspan></text>
+</svg>

@@ -1,0 +1,52 @@
+{
+ "policy": {
+  "filesystem_policy": {
+   "include_workdir": true,
+   "read_only": [
+    "/usr",
+    "/lib",
+    "/proc",
+    "/dev/urandom",
+    "/app",
+    "/etc",
+    "/var/log"
+   ],
+   "read_write": [
+    "/tmp",
+    "/dev/null"
+   ]
+  },
+  "landlock": {
+   "compatibility": "best_effort"
+  },
+  "network_policies": {
+   "model_endpoint": {
+    "binaries": [
+     {
+      "path": "/usr/bin/python3"
+     },
+     {
+      "path": "/usr/bin/python3.12"
+     },
+     {
+      "path": "/usr/local/bin/hermes"
+     }
+    ],
+    "endpoints": [
+     {
+      "access": "full",
+      "enforcement": "enforce",
+      "host": "maas-rhdp.apps.maas.redhatworkshops.io",
+      "port": 443,
+      "protocol": "rest"
+     }
+    ],
+    "name": "model_endpoint"
+   }
+  },
+  "version": 1
+ },
+ "policy_source": "sandbox",
+ "sandbox": "hermes",
+ "scope": "sandbox"
+}

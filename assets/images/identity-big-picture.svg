@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -10 1480 452" width="1480" height="452" font-family="'Red Hat Text','Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="-10" width="1480" height="452" fill="#ffffff"/>
+<text x="40.0" y="32.8" font-size="24" fill="#1e1e1e" text-anchor="start"><tspan x="40.0" dy="0.0">A badge for software: issued for where it runs, never a secret it knows</tspan></text>
+<rect x="40" y="170" width="250" height="120" rx="10" fill="#d0ebff" stroke="#1971c2" stroke-width="2"/>
+<text x="165.0" y="210.1" font-size="20" fill="#1971c2" text-anchor="middle"><tspan x="165.0" dy="0.0">SPIRE</tspan></text>
+<text x="165.0" y="232.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="165.0" dy="0.0">the passport office:</tspan><tspan x="165.0" dy="16.2">looks at the pod, not at a form,</tspan><tspan x="165.0" dy="16.2">and issues a short-lived badge</tspan></text>
+<rect x="400" y="70" width="280" height="90" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="540.0" y="102.6" font-size="18" fill="#2f9e44" text-anchor="middle"><tspan x="540.0" dy="0.0">OpenShell gateway</tspan></text>
+<text x="540.0" y="124.3" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="540.0" dy="0.0">badge: spiffe://.../sa/&lt;release&gt;</tspan><tspan x="540.0" dy="16.2">holds the operator&#x27;s token</tspan></text>
+<rect x="400" y="290" width="280" height="90" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="540.0" y="322.6" font-size="18" fill="#2f9e44" text-anchor="middle"><tspan x="540.0" dy="0.0">Sandbox (supervisor)</tspan></text>
+<text x="540.0" y="344.4" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="540.0" dy="0.0">badge: spiffe://.../sa/&lt;release&gt;-sandbox</tspan><tspan x="540.0" dy="16.2">the agent runs inside, holds nothing</tspan></text>
+<path d="M290.0 200.0 L400.0 120.0" fill="none" stroke="#1971c2" stroke-width="2" marker-end="url(#ah)"/>
+<text x="320.0" y="152.3" font-size="13" fill="#1971c2" text-anchor="start"><tspan x="320.0" dy="0.0">badge</tspan></text>
+<path d="M290.0 260.0 L400.0 330.0" fill="none" stroke="#1971c2" stroke-width="2" marker-end="url(#ah)"/>
+<text x="320.0" y="312.4" font-size="13" fill="#1971c2" text-anchor="start"><tspan x="320.0" dy="0.0">badge</tspan></text>
+<rect x="790" y="170" width="290" height="120" rx="10" fill="#f3d9fa" stroke="#9c36b5" stroke-width="2"/>
+<text x="935.0" y="209.5" font-size="18" fill="#9c36b5" text-anchor="middle"><tspan x="935.0" dy="0.0">Keycloak realm</tspan></text>
+<text x="935.0" y="231.2" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="935.0" dy="0.0">trusts SPIRE&#x27;s public keys</tspan><tspan x="935.0" dy="16.2">mints ONE token:</tspan><tspan x="935.0" dy="16.2">sub = operator, azp = the sandbox</tspan></text>
+<path d="M680.0 115.0 L790.0 190.0" fill="none" stroke="#9c36b5" stroke-width="2" marker-end="url(#ah)"/>
+<text x="700.0" y="71.4" font-size="12" fill="#9c36b5" text-anchor="start"><tspan x="700.0" dy="0.0">exchange #1, signed</tspan><tspan x="700.0" dy="15.0">with the gateway badge</tspan></text>
+<path d="M680.0 335.0 L790.0 270.0" fill="none" stroke="#9c36b5" stroke-width="2" marker-end="url(#ah)"/>
+<text x="700.0" y="403.4" font-size="12" fill="#9c36b5" text-anchor="start"><tspan x="700.0" dy="0.0">exchange #2, signed</tspan><tspan x="700.0" dy="15.0">with the sandbox badge</tspan></text>
+<rect x="1180" y="300" width="300" height="110" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="1330.0" y="334.5" font-size="18" fill="#e8590c" text-anchor="middle"><tspan x="1330.0" dy="0.0">MCP Gateway</tspan></text>
+<text x="1330.0" y="356.2" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1330.0" dy="0.0">asks two questions:</tspan><tspan x="1330.0" dy="16.2">does the operator hold the role?</tspan><tspan x="1330.0" dy="16.2">is the caller the agent?</tspan></text>
+<path d="M680.0 360.0 L1180.0 360.0" fill="none" stroke="#2f9e44" stroke-width="2" marker-end="url(#ah)"/>
+<text x="760.0" y="350.4" font-size="13" fill="#2f9e44" text-anchor="start"><tspan x="760.0" dy="0.0">tool call + token (placed by the supervisor)</tspan></text>
+<path d="M1080.0 230.0 L1180.0 300.0" fill="none" stroke="#9c36b5" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#ah)"/>
+<text x="1150.0" y="226.4" font-size="12" fill="#9c36b5" text-anchor="start"><tspan x="1150.0" dy="0.0">public keys</tspan></text>
+<rect x="40" y="320" width="250" height="90" rx="10" fill="#fff9db" stroke="#5c5f66" stroke-width="2"/>
+<text x="165.0" y="353.0" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="165.0" dy="0.0">No password anywhere in the box.</tspan><tspan x="165.0" dy="16.2">A badge expires in 5 minutes</tspan><tspan x="165.0" dy="16.2">and cannot be copied elsewhere.</tspan></text>
+</svg>

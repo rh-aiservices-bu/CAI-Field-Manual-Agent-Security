@@ -1,0 +1,24 @@
+# The platform CRs' CRDs arrive with the operators. In your fork, add a kustomize
+# overlay that stamps every object with
+#   argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true,ServerSideApply=true
+# (commonAnnotations in a kustomization.yaml does it), or the first sync is
+# refused with "one or more synchronization tasks are not valid".
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: agent-security-platform
+  namespace: openshift-gitops
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/rh-aiservices-bu/CAI-Field-Manual-Agent-Security.git
+    targetRevision: main
+    path: manifests/a2-platform
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true

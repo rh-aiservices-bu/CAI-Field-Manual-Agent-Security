@@ -1,0 +1,104 @@
+# CAI Field Manual for Agent Security. Content repo: owns the manual, its
+# manifests and scripts, and imports the chrome/rules module
+# CAI-Field-Manual-Shell (layouts, assets, static, scripts).
+title: CAI Field Manual for Agent Security
+baseURL: https://rh-aiservices-bu.github.io/CAI-Field-Manual-Agent-Security/
+defaultContentLanguage: en
+disableLanguages: [zh, fr]
+enableGitInfo: true
+enableRobotsTXT: true
+enableEmoji: true
+timeZone: UTC
+
+languages:
+  en:
+    label: English
+    locale: en-US
+    weight: 1
+    title: CAI Field Manual
+    params:
+      description: Sandbox an AI agent with OpenShell, give it an attested identity with SPIFFE/SPIRE and Keycloak, and enforce per-tool permissions at the MCP Gateway.
+  # Keep disabled languages declared so Hugo recognizes .zh.md and .fr.md as
+  # translations instead of treating them as duplicate English pages.
+  zh:
+    label: 简体中文
+    locale: zh-CN
+    weight: 2
+    title: CAI Field Manual for Agent Security
+    hasCJKLanguage: true
+  fr:
+    label: Français
+    locale: fr-FR
+    weight: 3
+    title: CAI Field Manual for Agent Security
+
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+    parser:
+      attribute:
+        block: true
+      wrapStandAloneImageWithinParagraph: false
+  highlight:
+    noClasses: false
+
+services:
+  googleAnalytics:
+    # Placeholder GA4 measurement ID - swap in the real ID before real traffic.
+    ID: G-XXXXXXXXXX
+
+outputs:
+  home: [HTML, RSS, markdown, LLMS]
+  page: [HTML, markdown]
+  # LLMSFULL is enabled per section in front matter: the theme emits it only
+  # for a top-level section and warns for nested ones. content/agent-security/_index.md opts in.
+  section: [HTML, RSS, print, markdown]
+
+params:
+  github_repo: https://github.com/rh-aiservices-bu/CAI-Field-Manual-Agent-Security
+  github_branch: main
+  offline_search: true
+  copyright:
+    authors: '[Project contributors](https://github.com/rh-aiservices-bu/CAI-Field-Manual-Agent-Security/graphs/contributors)'
+  footer_center_info: ''
+  ui:
+    # Shell's default is field-manual; this site's docs section is agent-security.
+    docs_section: agent-security
+    # Manual-name selector above the left nav; a static row with one manual.
+    sidebar_root_menu: true
+  # Display options: the page-top selector persists these in localStorage and
+  # filters content blocks tagged with the variant shortcode. Declared HERE so
+  # scripts/check-contracts.sh can validate content against the config. Every
+  # axis needs `neutral` (the show-all option id) and a `default` that is one
+  # of its option ids.
+  #
+  # One axis: where the openshell CLI runs. `pod` (a CLI pod in the cluster,
+  # holding the gateway's client certificate) is the path validated on the
+  # test cluster; `workstation` (CLI on your machine over port-forward) is
+  # documented but was not re-verified for the ssh-backed commands.
+  variants:
+    - id: cli
+      label: OpenShell CLI
+      default: pod
+      neutral: all
+      status:
+        specific: 'CLI in the {value}'
+        neutral: both CLI locations
+      options:
+        - { id: all, label: Show all }
+        - { id: pod, label: Pod }
+        - { id: workstation, label: Workstation }
+  # No customize tokens by design: cluster-specific values are derived in
+  # scripts/env.sh and shown as <angle-bracket> placeholders. That is why
+  # layouts/_partials/td-variant-selector.html is overridden locally (see its
+  # provenance header).
+
+module:
+  imports:
+    - path: github.com/rh-aiservices-bu/CAI-Field-Manual-Shell
+      # Pinned to Shell commit 7170d4f230c2 on main; bump by editing this hash.
+      version: 7170d4f230c2
+  hugoVersion:
+    extended: true
+    min: 0.168.0

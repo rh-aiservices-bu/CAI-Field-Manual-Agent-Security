@@ -1,0 +1,130 @@
+# Makes a role change in Keycloak land on the agent's NEXT call.
+#
+# Two lags stand between "revoked in the admin console" and "refused at the
+# gateway": the supervisor's cache of exchanged tokens (cache_ttl_seconds, 300)
+# and the agent's own view of its tools (most MCP clients list tools once, at
+# start-up). This Deployment polls the realm's admin API for the operator's
+# tool roles every POLL_SECONDS and, on a change, (1) re-stamps the operator
+# token - `provider update` bumps the provider revision and drops the cache -
+# and (2) runs AGENT_RESTART_CMD inside the sandbox if one is set, so the agent
+# re-lists its tools.
+#
+# Polls rather than reacting to a Keycloak event: enabling Keycloak's event
+# listener is a server-wide change, out of scope for a tenant.
+#
+# Holds the realm admin password (Secret realm-admin-credentials) and the
+# operator password (Secret operator-credentials). A prototype; see the chapter.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: role-watch
+  namespace: ${NS}
+data:
+  role-watch.sh: |
+    #!/usr/bin/env bash
+    set -uo pipefail
+    log() { echo "[$(date -u +%H:%M:%S)] $*"; }
+    KC="https://${KC_HOST}"; R="${KC}/admin/realms/${REALM}"
+    # No python in the CLI image (ubi-minimal): JSON is picked apart with sed/grep.
+    tokfield() { sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p'; }
+    admin_token() { curl -sk --max-time 20 -X POST "${KC}/realms/${REALM}/protocol/openid-connect/token" -d grant_type=password -d client_id=admin-cli -d username=admin --data-urlencode "password=$(cat /admin/password)" | tokfield; }
+    operator_id() { curl -sk --max-time 20 -H "Authorization: Bearer $1" "${R}/users?username=${OPERATOR_USER}&exact=true" | sed -n 's/^\[{"id":"\([^"]*\)".*/\1/p'; }
+    # The user's tool:* roles, as a hash and a count: "<sha256-prefix> <n>".
+    role_hash() { local names; names=$(curl -sk --max-time 20 -H "Authorization: Bearer $1" "${R}/users/$2/role-mappings" | grep -o '"name":"tool:[^"]*"' | sort); [ -n "$names" ] || return 0; printf '%s %s' "$(printf '%s' "$names" | sha256sum | cut -c1-16)" "$(printf '%s\n' "$names" | wc -l)"; }
+    restamp() {
+      local tok; tok=$(curl -sk --max-time 20 -X POST "$TOKEN_ENDPOINT" -d grant_type=password -d "client_id=$PUBLIC_CLIENT_ID" -d "username=$OPERATOR_USER" --data-urlencode "password=$(cat /operator/password)" | tokfield)
+      [ -n "$tok" ] && openshell provider update "$MCP_PROVIDER" --credential "operator_token=$tok" >/dev/null 2>&1 && log "re-stamped $MCP_PROVIDER (cache dropped)" || log "re-stamp FAILED"
+    }
+    mkdir -p "$XDG_CONFIG_HOME/openshell/gateways/openshell/mtls"
+    cp /mtls/ca.crt /mtls/tls.crt /mtls/tls.key "$XDG_CONFIG_HOME/openshell/gateways/openshell/mtls/"
+    openshell gateway add "$GATEWAY_URL" --local --name openshell >/dev/null 2>&1 || true
+    openshell gateway select openshell >/dev/null 2>&1
+    tok=$(admin_token); id=$(operator_id "$tok")
+    [ -n "$id" ] || { log "could not resolve user $OPERATOR_USER in $REALM; exiting"; exit 1; }
+    last=$(role_hash "$tok" "$id"); log "watching $OPERATOR_USER's tool roles (hash ${last%% *}, ${last##* } roles) every ${POLL_SECONDS}s"
+    while true; do
+      sleep "$POLL_SECONDS"
+      tok=$(admin_token); [ -n "$tok" ] || continue
+      cur=$(role_hash "$tok" "$id"); [ -n "$cur" ] || continue
+      if [ "$cur" != "$last" ]; then
+        log "tool roles changed (${last##* } -> ${cur##* } roles)"; last=$cur
+        restamp
+        if [ -n "${AGENT_RESTART_CMD:-}" ]; then
+          log "restarting the agent: openshell sandbox exec --name $SANDBOX_NAME -- $AGENT_RESTART_CMD"
+          openshell sandbox exec --name "$SANDBOX_NAME" -- $AGENT_RESTART_CMD >/dev/null 2>&1 && log "agent restarted" || log "agent restart FAILED"
+        fi
+      fi
+    done
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: role-watch
+  namespace: ${NS}
+  labels:
+    app.kubernetes.io/name: role-watch
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: role-watch
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: role-watch
+    spec:
+      containers:
+        - name: watch
+          image: ${OPENSHELL_CLI_IMAGE}
+          command: ["bash", "/scripts/role-watch.sh"]
+          env:
+            - { name: HOME, value: /home/cli }
+            - { name: XDG_CONFIG_HOME, value: /home/cli/.config }
+            - { name: GATEWAY_URL, value: "${OPENSHELL_GATEWAY_URL}" }
+            - { name: KC_HOST, value: "${KC_HOST}" }
+            - { name: REALM, value: "${REALM}" }
+            - { name: TOKEN_ENDPOINT, value: "${TOKEN_ENDPOINT}" }
+            - { name: PUBLIC_CLIENT_ID, value: "${PUBLIC_CLIENT_ID}" }
+            - { name: OPERATOR_USER, value: "${OPERATOR_USER}" }
+            - { name: MCP_PROVIDER, value: "${MCP_PROVIDER}" }
+            - { name: SANDBOX_NAME, value: "${SANDBOX_NAME}" }
+            # Agent-specific; empty means re-stamp only. The example: start-hermes
+            - { name: AGENT_RESTART_CMD, value: "${AGENT_RESTART_CMD}" }
+            - { name: POLL_SECONDS, value: "5" }
+            - { name: TOKIO_WORKER_THREADS, value: "2" }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 10m, memory: 64Mi }
+            limits:   { cpu: 200m, memory: 256Mi }
+          volumeMounts:
+            - { name: scripts, mountPath: /scripts, readOnly: true }
+            - { name: mtls, mountPath: /mtls, readOnly: true }
+            - { name: admin, mountPath: /admin, readOnly: true }
+            - { name: operator, mountPath: /operator, readOnly: true }
+            - { name: home, mountPath: /home/cli }
+      volumes:
+        - { name: scripts, configMap: { name: role-watch } }
+        - { name: mtls, secret: { secretName: openshell-client-tls } }
+        # oc create secret generic realm-admin-credentials --from-literal=password=... -n $NS
+        - { name: admin, secret: { secretName: realm-admin-credentials } }
+        - { name: operator, secret: { secretName: operator-credentials } }
+        - { name: home, emptyDir: {} }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: openshell-gateway-ingress-from-role-watch
+  namespace: ${NS}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: openshell
+      app.kubernetes.io/instance: ${OPENSHELL_RELEASE}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: role-watch

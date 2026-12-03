@@ -1,0 +1,28 @@
+# The MCP broker: federates every registered server's tools into one list,
+# routes each tools/call to the right server through the mcps listener.
+#
+# targetRef.namespace is explicit although the CRD calls it optional: the 0.7.1
+# controller does not apply the documented default, looks the Gateway up in
+# namespace "" and rejects the extension ("gateway target /mcp-gateway not
+# found"); every registration then says "no valid mcpgatewayextensions".
+# privateHost names OpenShift's Service (<gateway>-<class>), not the Istio
+# default (<gateway>-istio), which does not exist here. publicHost is required
+# because the mcp listener has no hostname.
+#
+# No oauthProtectedResource yet: there is no authorization server in this
+# section. The gate chapter re-applies this object with one.
+apiVersion: mcp.kuadrant.io/v1alpha1
+kind: MCPGatewayExtension
+metadata:
+  name: ${GATEWAY_NAME}
+  namespace: ${NS}
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: ${GATEWAY_NAME}
+    namespace: ${NS}
+    sectionName: mcp
+  httpRouteManagement: Enabled
+  publicHost: "${MCP_GATEWAY_HOST}"
+  privateHost: "${MCP_GATEWAY_HOST}:8080"

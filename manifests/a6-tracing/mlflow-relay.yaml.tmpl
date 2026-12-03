@@ -1,0 +1,112 @@
+# The MLflow relay: plain HTTP in from the sandbox, HTTPS out to MLflow,
+# verified against the service CA OpenShift injects.
+#
+# Why it exists: the agent cannot post spans to MLflow directly. OpenShell
+# enforces egress with a proxy that re-originates TLS, and its trust store
+# holds public roots only; MLflow's certificate is issued by
+# openshift-service-serving-signer, so the proxy allows the connection and
+# then fails the handshake (audit log: NET:OPEN ALLOWED [policy:mlflow_tracing]
+# then NET:FAIL). Plain HTTP to an in-cluster host is a path the proxy does
+# allow - the MCP Gateway rule already uses it - so the sandbox policy names
+# this relay, not MLflow.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mlflow-service-ca
+  namespace: ${NS}
+  annotations:
+    # Empty on purpose: the service-ca operator fills in service-ca.crt and
+    # refreshes it when the CA rotates.
+    service.beta.openshift.io/inject-cabundle: "true"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mlflow-relay
+  namespace: ${NS}
+data:
+  nginx.conf: |
+    daemon off;
+    worker_processes 1;
+    pid /tmp/nginx.pid;
+    error_log /dev/stderr warn;
+    events { worker_connections 256; }
+    http {
+      access_log /dev/stdout;
+      client_body_temp_path /tmp/nginx-client-body;
+      proxy_temp_path /tmp/nginx-proxy;
+      fastcgi_temp_path /tmp/nginx-fastcgi;
+      uwsgi_temp_path /tmp/nginx-uwsgi;
+      scgi_temp_path /tmp/nginx-scgi;
+      server {
+        listen 8788;
+        location = /healthz { default_type text/plain; return 200 "ok\n"; }
+        location / {
+          proxy_pass https://${MLFLOW_HOST}:8443;
+          proxy_http_version 1.1;
+          proxy_set_header Host ${MLFLOW_HOST};
+          proxy_set_header Connection "";
+          proxy_ssl_trusted_certificate /service-ca/service-ca.crt;
+          proxy_ssl_verify on;
+          proxy_ssl_verify_depth 2;
+          proxy_ssl_name ${MLFLOW_HOST};
+          proxy_ssl_server_name on;
+          proxy_buffering off;
+          proxy_request_buffering off;
+          proxy_read_timeout 120s;
+          proxy_send_timeout 120s;
+          client_max_body_size 10m;
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlflow-relay
+  namespace: ${NS}
+  labels:
+    app.kubernetes.io/name: mlflow-relay
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mlflow-relay
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mlflow-relay
+    spec:
+      containers:
+        - name: nginx
+          image: registry.redhat.io/rhel9/nginx-124:latest
+          command: ["nginx", "-c", "/etc/mlflow-relay/nginx.conf"]
+          ports:
+            - { name: relay, containerPort: 8788 }
+          readinessProbe:
+            httpGet: { path: /healthz, port: relay }
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits:   { cpu: 200m, memory: 128Mi }
+          volumeMounts:
+            - { name: conf, mountPath: /etc/mlflow-relay, readOnly: true }
+            - { name: service-ca, mountPath: /service-ca, readOnly: true }
+      volumes:
+        - { name: conf, configMap: { name: mlflow-relay } }
+        - { name: service-ca, configMap: { name: mlflow-service-ca } }
+---
+# The name the sandbox policy allows and the agent's exporter is pointed at.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mlflow-relay
+  namespace: ${NS}
+spec:
+  selector:
+    app.kubernetes.io/name: mlflow-relay
+  ports:
+    - { name: relay, port: 8788, targetPort: relay }

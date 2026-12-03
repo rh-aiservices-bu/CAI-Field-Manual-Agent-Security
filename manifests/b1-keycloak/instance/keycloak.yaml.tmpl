@@ -1,0 +1,77 @@
+# Keycloak itself. Two things are not defaults and both matter later:
+#
+#   features.enabled - `spiffe` (the SPIRE identity-provider type) and
+#   `client-auth-federated` (the federated-jwt client authenticator). Both ship
+#   in RHBK 26.4.18 disabled. They are on from day one because a realm created
+#   while they are OFF lacks the federated-jwt execution in its built-in client
+#   authentication flow, and that flow cannot be edited afterwards. Harmless in
+#   the user-permissions section; required by the identity section. Changing
+#   them later restarts Keycloak.
+#
+#   TLS - Keycloak serves HTTPS with a certificate from OpenShift's service CA
+#   (the annotation on the Service below asks for it), and the Route re-encrypts
+#   to it. The operator's own ingress is off so the Route is ours to shape.
+apiVersion: k8s.keycloak.org/v2alpha1
+kind: Keycloak
+metadata:
+  name: keycloak
+  namespace: keycloak
+spec:
+  instances: 1
+  db:
+    vendor: postgres
+    host: keycloak-pgsql
+    database: keycloak
+    usernameSecret: { name: keycloak-db, key: username }
+    passwordSecret: { name: keycloak-db, key: password }
+  features:
+    enabled:
+      - spiffe
+      - client-auth-federated
+  hostname:
+    hostname: ${KC_HOST}
+    strict: false
+    strictBackchannel: false
+  http:
+    httpEnabled: false
+    tlsSecret: keycloak-tls
+  ingress:
+    enabled: false
+  transaction:
+    xaEnabled: true
+  additionalOptions:
+    - name: enable-recovery
+      value: "true"
+---
+# The operator creates Service/keycloak; this annotation on a Service of the
+# same name asks the service-ca operator to issue keycloak-tls for it. Applied
+# before the Keycloak CR, the operator adopts the annotated Service rather than
+# replacing it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  namespace: keycloak
+  annotations:
+    service.beta.openshift.io/serving-cert-secret-name: keycloak-tls
+spec:
+  selector:
+    app: keycloak
+    app.kubernetes.io/managed-by: keycloak-operator
+    app.kubernetes.io/instance: keycloak
+  ports:
+    - { name: https, port: 8443, targetPort: 8443 }
+    - { name: http,  port: 8080, targetPort: 8080 }
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: keycloak
+  namespace: keycloak
+spec:
+  host: ${KC_HOST}
+  to: { kind: Service, name: keycloak }
+  port: { targetPort: https }
+  tls:
+    termination: reencrypt
+    insecureEdgeTerminationPolicy: Redirect

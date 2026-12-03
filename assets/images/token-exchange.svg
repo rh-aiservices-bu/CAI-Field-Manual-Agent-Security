@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -10 1360 560" width="1360" height="560" font-family="'Red Hat Text','Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="-10" width="1360" height="560" fill="#ffffff"/>
+<text x="40.0" y="32.8" font-size="24" fill="#1e1e1e" text-anchor="start"><tspan x="40.0" dy="0.0">Two exchanges, two badges, one token that names both the human and the agent</tspan></text>
+<rect x="330" y="60" width="640" height="80" rx="10" fill="#f3d9fa" stroke="#9c36b5" stroke-width="2"/>
+<text x="650.0" y="95.7" font-size="18" fill="#9c36b5" text-anchor="middle"><tspan x="650.0" dy="0.0">Keycloak realm</tspan></text>
+<text x="650.0" y="117.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="650.0" dy="0.0">trusts SPIRE&#x27;s keys; both clients authenticate with a badge, not a secret</tspan></text>
+<rect x="40" y="240" width="240" height="110" rx="10" fill="#f3d9fa" stroke="#9c36b5" stroke-width="2"/>
+<text x="160.0" y="274.1" font-size="17" fill="#9c36b5" text-anchor="middle"><tspan x="160.0" dy="0.0">Operator token</tspan></text>
+<text x="160.0" y="295.6" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="160.0" dy="0.0">stored in the gateway</tspan><tspan x="160.0" dy="16.2">(broker-only: never enters</tspan><tspan x="160.0" dy="16.2">the sandbox)</tspan></text>
+<rect x="330" y="240" width="270" height="110" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="465.0" y="282.6" font-size="18" fill="#2f9e44" text-anchor="middle"><tspan x="465.0" dy="0.0">OpenShell gateway</tspan></text>
+<text x="465.0" y="304.4" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="465.0" dy="0.0">client: delegation-broker</tspan><tspan x="465.0" dy="16.2">signs with ITS badge</tspan></text>
+<rect x="700" y="240" width="270" height="110" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="835.0" y="282.6" font-size="18" fill="#2f9e44" text-anchor="middle"><tspan x="835.0" dy="0.0">Supervisor</tspan></text>
+<text x="835.0" y="304.4" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="835.0" dy="0.0">client: the sandbox&#x27;s SPIFFE ID</tspan><tspan x="835.0" dy="16.2">signs with the SANDBOX badge</tspan></text>
+<rect x="1070" y="240" width="290" height="110" rx="10" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+<text x="1215.0" y="274.5" font-size="18" fill="#e8590c" text-anchor="middle"><tspan x="1215.0" dy="0.0">MCP Gateway</tspan></text>
+<text x="1215.0" y="296.2" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="1215.0" dy="0.0">verifies the final token:</tspan><tspan x="1215.0" dy="16.2">sub = operator</tspan><tspan x="1215.0" dy="16.2">azp = sandbox SPIFFE ID</tspan></text>
+<rect x="700" y="440" width="270" height="90" rx="10" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<text x="835.0" y="472.6" font-size="18" fill="#5f3dc4" text-anchor="middle"><tspan x="835.0" dy="0.0">Agent</tspan></text>
+<text x="835.0" y="494.4" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="835.0" dy="0.0">tool call, no credential</tspan><tspan x="835.0" dy="16.2">(any header it sends is replaced)</tspan></text>
+<path d="M280.0 295.0 L330.0 295.0" fill="none" stroke="#9c36b5" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M430.0 240.0 L430.0 140.0" fill="none" stroke="#9c36b5" stroke-width="2" marker-end="url(#ah)"/>
+<text x="300.0" y="176.4" font-size="12" fill="#9c36b5" text-anchor="start"><tspan x="300.0" dy="0.0">1  operator token</tspan><tspan x="300.0" dy="15.0">   + gateway badge</tspan></text>
+<path d="M500.0 140.0 L500.0 240.0" fill="none" stroke="#9c36b5" stroke-width="2" marker-end="url(#ah)"/>
+<text x="515.0" y="176.4" font-size="12" fill="#9c36b5" text-anchor="start"><tspan x="515.0" dy="0.0">intermediate token,</tspan><tspan x="515.0" dy="15.0">aud = this sandbox</tspan></text>
+<path d="M600.0 295.0 L700.0 295.0" fill="none" stroke="#2f9e44" stroke-width="2" marker-end="url(#ah)"/>
+<text x="612.0" y="311.4" font-size="12" fill="#2f9e44" text-anchor="start"><tspan x="612.0" dy="0.0">intermediate</tspan><tspan x="612.0" dy="15.0">token</tspan></text>
+<path d="M800.0 240.0 L800.0 140.0" fill="none" stroke="#9c36b5" stroke-width="2" marker-end="url(#ah)"/>
+<text x="665.0" y="176.4" font-size="12" fill="#9c36b5" text-anchor="start"><tspan x="665.0" dy="0.0">2  intermediate token</tspan><tspan x="665.0" dy="15.0">   + sandbox badge</tspan></text>
+<path d="M870.0 140.0 L870.0 240.0" fill="none" stroke="#9c36b5" stroke-width="2" marker-end="url(#ah)"/>
+<text x="885.0" y="191.4" font-size="12" fill="#9c36b5" text-anchor="start"><tspan x="885.0" dy="0.0">final token</tspan></text>
+<path d="M835.0 440.0 L835.0 350.0" fill="none" stroke="#5f3dc4" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M970.0 295.0 L1070.0 295.0" fill="none" stroke="#2f9e44" stroke-width="2" marker-end="url(#ah)"/>
+<text x="935.0" y="371.4" font-size="12" fill="#2f9e44" text-anchor="start"><tspan x="935.0" dy="0.0">Authorization: Bearer &lt;final token&gt;</tspan><tspan x="935.0" dy="15.0">placed by the proxy</tspan></text>
+<rect x="1070" y="440" width="290" height="80" rx="10" fill="#fff9db" stroke="#5c5f66" stroke-width="2"/>
+<text x="1215.0" y="468.0" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="1215.0" dy="0.0">The final token is cached 300 s.</tspan><tspan x="1215.0" dy="16.2">A re-stamp of the operator token</tspan><tspan x="1215.0" dy="16.2">drops the cache.</tspan></text>
+</svg>

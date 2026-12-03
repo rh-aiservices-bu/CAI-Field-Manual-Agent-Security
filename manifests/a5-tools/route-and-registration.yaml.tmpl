@@ -1,0 +1,42 @@
+# One MCP server behind the gateway: a route on the internal mcps listener and
+# a registration that tells the broker to federate its tools under a prefix.
+# Rendered once per server by scripts/mcp-register.sh.
+#
+# The registration's NAME matters: the broker reports the server as
+# <namespace>/<name> in x-mcp-servername, and the gate chapter's predicates and
+# Keycloak client ids are built from that string.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: ${MCP_SERVER_NAME}-route
+  namespace: ${NS}
+  labels:
+    mcp-server: "true"
+spec:
+  parentRefs:
+    - name: ${GATEWAY_NAME}
+      sectionName: mcps
+  hostnames:
+    - ${MCP_SERVER_NAME}.mcp.local
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: / }
+      backendRefs:
+        - name: ${MCP_SERVER_NAME}
+          port: ${MCP_SERVER_PORT}
+---
+apiVersion: mcp.kuadrant.io/v1alpha1
+kind: MCPServerRegistration
+metadata:
+  name: ${MCP_SERVER_NAME}
+  namespace: ${NS}
+spec:
+  # get_pump_status on telemetry-mcp becomes telemetry_get_pump_status on the
+  # federated list - the prefix is how the agent (and later the policy) tells
+  # two servers' tools apart.
+  prefix: ${MCP_SERVER_PREFIX}
+  hint: "${MCP_SERVER_HINT}"
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: ${MCP_SERVER_NAME}-route

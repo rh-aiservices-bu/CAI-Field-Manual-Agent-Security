@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -10 1340 430" width="1340" height="430" font-family="'Red Hat Text','Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="-10" width="1340" height="430" fill="#ffffff"/>
+<text x="40.0" y="32.8" font-size="24" fill="#1e1e1e" text-anchor="start"><tspan x="40.0" dy="0.0">Two questions, four cases: only one passes</tspan></text>
+<text x="490.0" y="84.2" font-size="15" fill="#1971c2" text-anchor="middle"><tspan x="490.0" dy="0.0">caller IS the agent</tspan><tspan x="490.0" dy="18.8">(azp = sandbox SPIFFE ID)</tspan></text>
+<text x="840.0" y="84.2" font-size="15" fill="#c92a2a" text-anchor="middle"><tspan x="840.0" dy="0.0">caller is NOT the agent</tspan><tspan x="840.0" dy="18.8">(any other azp, or none)</tspan></text>
+<text x="40.0" y="164.2" font-size="15" fill="#9c36b5" text-anchor="start"><tspan x="40.0" dy="0.0">operator HOLDS</tspan><tspan x="40.0" dy="18.8">the tool role</tspan></text>
+<text x="40.0" y="314.2" font-size="15" fill="#9c36b5" text-anchor="start"><tspan x="40.0" dy="0.0">operator LACKS</tspan><tspan x="40.0" dy="18.8">the tool role</tspan></text>
+<rect x="330" y="130" width="320" height="120" rx="10" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="490.0" y="180.2" font-size="26" fill="#2f9e44" text-anchor="middle"><tspan x="490.0" dy="0.0">200</tspan></text>
+<text x="490.0" y="204.3" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="490.0" dy="0.0">case 1: the agent, acting for an operator</tspan><tspan x="490.0" dy="16.2">who may use the tool</tspan></text>
+<rect x="680" y="130" width="320" height="120" rx="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2"/>
+<text x="840.0" y="180.2" font-size="26" fill="#c92a2a" text-anchor="middle"><tspan x="840.0" dy="0.0">403</tspan></text>
+<text x="840.0" y="204.3" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="840.0" dy="0.0">case 2: the operator&#x27;s own token,</tspan><tspan x="840.0" dy="16.2">all 18 roles - still refused</tspan></text>
+<rect x="330" y="280" width="320" height="120" rx="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2"/>
+<text x="490.0" y="330.2" font-size="26" fill="#c92a2a" text-anchor="middle"><tspan x="490.0" dy="0.0">403</tspan></text>
+<text x="490.0" y="354.4" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="490.0" dy="0.0">case 3: the agent, after the role</tspan><tspan x="490.0" dy="16.2">was revoked (role watch re-stamps)</tspan></text>
+<rect x="680" y="280" width="320" height="120" rx="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2"/>
+<text x="840.0" y="338.3" font-size="26" fill="#c92a2a" text-anchor="middle"><tspan x="840.0" dy="0.0">403</tspan></text>
+<text x="840.0" y="362.5" font-size="13" fill="#5c5f66" text-anchor="middle"><tspan x="840.0" dy="0.0">nobody and nothing</tspan></text>
+<rect x="1040" y="130" width="300" height="270" rx="10" fill="#fff9db" stroke="#5c5f66" stroke-width="2"/>
+<text x="1190.0" y="204.2" font-size="13" fill="#1e1e1e" text-anchor="middle"><tspan x="1190.0" dy="0.0">Where each answer comes from</tspan><tspan x="1190.0" dy="16.2"> </tspan><tspan x="1190.0" dy="16.2">role: resource_access in the token,</tspan><tspan x="1190.0" dy="16.2">computed by Keycloak as the operator&#x27;s</tspan><tspan x="1190.0" dy="16.2">roles intersected with the agent&#x27;s</tspan><tspan x="1190.0" dy="16.2">delegable set</tspan><tspan x="1190.0" dy="16.2"> </tspan><tspan x="1190.0" dy="16.2">agent: azp in the token, set by the</tspan><tspan x="1190.0" dy="16.2">client that signed the final exchange</tspan></text>
+</svg>
