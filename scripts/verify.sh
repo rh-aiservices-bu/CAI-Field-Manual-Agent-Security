@@ -34,7 +34,7 @@ has_policies() { [ -n "$(oc get authpolicy -n "$NS" -o name 2>/dev/null)" ]; }
 
 sec_sandbox() {
   echo "operators"
-  for csv in $(grep -vE '^\s*(#|$)' "$ROOT/manifests/a1-operators/pins.txt"); do
+  for csv in $(grep -vE '^[[:space:]]*(#|$)' "$ROOT/manifests/a1-operators/pins.txt"); do
     check "CSV $csv Succeeded" bash -c "oc get csv -A -o jsonpath='{range .items[?(@.metadata.name==\"$csv\")]}{.status.phase}{end}' | grep -q Succeeded"
   done
   echo "platform"

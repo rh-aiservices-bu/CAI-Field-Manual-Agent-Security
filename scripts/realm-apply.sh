@@ -18,7 +18,7 @@ TOOLS=${1:?usage: $0 <tools.tsv> [--render]}; MODE=${2:-apply}
 export KC_CR_NAME="${KC_CR_NAME:-keycloak}" PUBLIC_CLIENT_ID="${PUBLIC_CLIENT_ID:-mcp-gateway}"
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 
-mapfile -t ROWS < <(grep -vE '^\s*(#|$)' "$TOOLS")
+mapfile -t ROWS < <(grep -vE '^[[:space:]]*(#|$)' "$TOOLS")
 servers=$(printf '%s\n' "${ROWS[@]}" | cut -f1 | awk '!s[$0]++')
 TOOL_ROLES_BLOCK=""; TOOL_CLIENTS_BLOCK=""; OPERATOR_CLIENT_ROLES_BLOCK=""; SCOPE_MAPPINGS_BLOCK=""
 for s in $servers; do

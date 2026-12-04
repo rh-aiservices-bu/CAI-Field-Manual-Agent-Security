@@ -185,7 +185,7 @@ Provider:
   Name: model
   Type: model-endpoint
   Resource version: 1
-  Credential keys: OPENAI_API_KEY
+  Credential keys: api_key
   Config keys: <none>
 ```
 

@@ -14,7 +14,7 @@
 # TIMEOUT_SECONDS (default 900) for plans that OLM has not created yet.
 set -euo pipefail
 [ $# -ge 1 ] || { echo "usage: $0 <pins.txt> [pins.txt...]" >&2; exit 2; }
-ALLOWED=" $(cat "$@" | grep -vE '^\s*(#|$)' | tr '\n' ' ') "
+ALLOWED=" $(cat "$@" | grep -vE '^[[:space:]]*(#|$)' | tr '\n' ' ') "
 TIMEOUT_SECONDS="${TIMEOUT_SECONDS:-900}"
 DEADLINE=$(( $(date +%s) + TIMEOUT_SECONDS ))
 echo "allowed CSVs:$ALLOWED"
