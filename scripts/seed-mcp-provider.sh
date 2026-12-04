@@ -29,9 +29,14 @@ fi
 # BSD mktemp (macOS) has no --suffix, so name the file inside a temp dir.
 tmpd=$(mktemp -d); tmp="$tmpd/${PROFILE_ID}.yaml"; trap 'rm -rf "$tmpd"' EXIT
 envsubst '${TOKEN_ENDPOINT} ${REALM_ISSUER} ${MCP_GATEWAY_HOST}' < "$ROOT/profiles/mcp-token-exchange-profile.yaml.tmpl" > "$tmp"
-# Custom imported profiles do not appear in `provider list-profiles`, so detect
-# an earlier import via lint: lint fails with "already exists" when the id is
-# taken, and passes when it is free.
+# Detect an earlier import via lint rather than `provider list-profiles`: lint
+# fails with "already exists" when the id is taken and passes when it is free,
+# which is one call instead of parsing a table. (The earlier `list-profiles`
+# grep failed on macOS because `grep -E '\s'` is a GNU extension, not because
+# custom profiles are missing from that listing - they are listed, with
+# SCOPE=workspace SOURCE=user. Verified on OpenShell 0.0.116.)
+# It does depend on that literal message; if a future CLI reworks it, this
+# falls through to the error branch and exits rather than silently skipping.
 if lint_out=$(openshell provider profile lint --file "$tmp" 2>&1); then
   openshell provider profile import --file "$tmp"
   echo "profile ${PROFILE_ID} imported"

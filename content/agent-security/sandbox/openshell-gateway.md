@@ -28,7 +28,7 @@ A provider is a credential with a *profile*: the profile says which host the cre
 | OpenShell CLI | 0.0.116 | Must equal the chart version; they speak a versioned protocol and a mismatch shows up as an odd failure, not a version complaint. |
 | CLI image (Pod variant) | `quay.io/rlundber/openshell-cli:test1` | The CLI plus an ssh client (`sandbox create` and `upload` need one). Source in `examples/hermes/image/Containerfile.cli`. |
 | OpenShift | 4.22 | Sandbox pods need the `privileged` SCC; the gateway runs under `restricted-v2`. |
-| Validation status | executed on the test cluster (ttb76) 2026-12-02, tenant `agentsec` | Every expected output below was seen. |
+| Validation status | executed on the test cluster (ttb76) 2026-12-02, tenant `agentsec`; `Credential keys:` re-confirmed on a from-zero provider 2026-12-04 (ngzqj) | Every expected output below was seen. The credential is stored under `OPENAI_API_KEY`, the profile's `env_vars` entry: on OpenShell 0.0.116 that is the name the sandbox's env var takes, and storing it as `api_key` instead injects nothing (see the comment in `scripts/seed-model-provider.sh`). |
 
 ## Prerequisites
 
@@ -185,7 +185,7 @@ Provider:
   Name: model
   Type: model-endpoint
   Resource version: 1
-  Credential keys: api_key
+  Credential keys: OPENAI_API_KEY
   Config keys: <none>
 ```
 

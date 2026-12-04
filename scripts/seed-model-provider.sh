@@ -37,9 +37,14 @@ export MODEL_HOST
 tmpd=$(mktemp -d); tmp="$tmpd/${PROFILE_ID}.yaml"; trap 'rm -rf "$tmpd"' EXIT
 envsubst '${MODEL_HOST}' < "$ROOT/profiles/model-endpoint-profile.yaml.tmpl" > "$tmp"
 
-# Custom imported profiles do not appear in `provider list-profiles`, so detect
-# an earlier import via lint: lint fails with "already exists" when the id is
-# taken, and passes when it is free.
+# Detect an earlier import via lint rather than `provider list-profiles`: lint
+# fails with "already exists" when the id is taken and passes when it is free,
+# which is one call instead of parsing a table. (The earlier `list-profiles`
+# grep failed on macOS because `grep -E '\s'` is a GNU extension, not because
+# custom profiles are missing from that listing - they are listed, with
+# SCOPE=workspace SOURCE=user. Verified on OpenShell 0.0.116.)
+# It does depend on that literal message; if a future CLI reworks it, this
+# falls through to the error branch and exits rather than silently skipping.
 if lint_out=$(openshell provider profile lint --file "$tmp" 2>&1); then
   openshell provider profile import --file "$tmp"
   echo "profile ${PROFILE_ID} imported (host ${MODEL_HOST})"
@@ -56,15 +61,26 @@ if [ -n "$have_type" ] && [ "$have_type" != "$PROFILE_ID" ]; then
   openshell provider delete "$MODEL_PROVIDER"
   have_type=""
 fi
-# --credential keys by the profile's credential NAME (api_key in
-# profiles/model-endpoint-profile.yaml.tmpl), NOT by its env_vars entry
-# (OPENAI_API_KEY). Storing it under the env var name leaves api_key empty, so
-# the egress proxy substitutes nothing and the model endpoint returns 401.
+# The key goes in under the profile's env_vars entry (OPENAI_API_KEY), NOT its
+# declared credential name (api_key). On OpenShell 0.0.116 the env var injected
+# into the sandbox is named after the STORED credential key, so storing this as
+# `api_key` injects no OPENAI_API_KEY at all: Hermes' config.yaml keeps the
+# literal `${OPENAI_API_KEY}`, the proxy has nothing to substitute, and the
+# model endpoint answers
+#   HTTP 401 ... Virtual Key expected. Received=${OPENAI_API_KEY}
+# Measured both ways on ngzqj 2026-12-04 with the provider holding one key at a
+# time. The MCP provider is NOT a counter-example: `operator_token` is a
+# token_grant credential, where the supervisor's proxy PLACES the header and no
+# env var is involved. Revisit if a later OpenShell keys injection off the
+# profile's env_vars mapping instead.
 if [ -z "$have_type" ]; then
-  openshell provider create --name "$MODEL_PROVIDER" --type "$PROFILE_ID" --credential "api_key=${MODEL_API_KEY}"
+  openshell provider create --name "$MODEL_PROVIDER" --type "$PROFILE_ID" --credential "OPENAI_API_KEY=${MODEL_API_KEY}"
   echo "provider ${MODEL_PROVIDER} created"
 else
-  openshell provider update "$MODEL_PROVIDER" --credential "api_key=${MODEL_API_KEY}"
+  # NOTE: update MERGES credentials; it cannot remove one. A provider seeded
+  # with a different key name keeps it, which is why a wrong name can look
+  # fixed after a re-run.
+  openshell provider update "$MODEL_PROVIDER" --credential "OPENAI_API_KEY=${MODEL_API_KEY}"
   echo "provider ${MODEL_PROVIDER} updated"
 fi
 openshell provider list
