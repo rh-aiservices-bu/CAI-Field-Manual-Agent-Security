@@ -220,10 +220,12 @@ The broker is a vendor image with no HTTP instrumentation; it opens a fresh sess
 
 ### Workaround
 
-The stitcher joins the gateway's span to the agent's trace by time (the tool span's start and end bracket the gateway request) rather than by trace id. The collector keeps only spans whose `provenance.mcp_method` is `tools/call`, the same predicate the AuthPolicy authorises on.
+The stitcher joins the gateway's span to the agent's trace in two steps, neither of which uses a trace id. First the *trace*: the turn whose window contains the gateway request. Then the *parent span inside it*: the agent's `tool.*` span for that tool name, preferring the one whose start and end bracket this request, so two calls of the same tool in one turn land under the right one. The collector keeps only spans whose `provenance.mcp_method` is `tools/call`, the same predicate the AuthPolicy authorises on.
+
+One ordering trap is why the stitcher waits rather than guessing. MLflow makes a trace searchable, with a partial duration, while the turn is still being written, and its spans arrive in batches with the **root span last** - measured at up to 2.3 seconds after the first children. A gateway span that arrives in that window has no tool span to hang on yet, so the stitcher requeues it and asks again on the next tick, up to `STITCH_UNMATCHED_TIMEOUT_SECONDS`. Attaching immediately instead produced a span with no parent at all, which MLflow files as a *second root* of the trace, permanently - the symptom was the last tool call of a multi-tool turn showing `gateway verified: <tool>` at the top of the tree instead of under its tool span.
 
 > [!NOTE]
-> Cost: a post-hoc join. If two tool calls of the same name overlap in time within one turn, the span lands under the first; the access log still has both with distinct `reqid`.
+> Cost: a post-hoc join, and up to a few seconds between the tool call and the span appearing in the trace. The gateway access log has every call immediately, with distinct `reqid`, either way.
 
 ## Next step
 
